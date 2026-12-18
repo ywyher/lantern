@@ -1,15 +1,14 @@
-version: '3.8'
 services:
   postgres:
     image: postgres:18
-    container_name: ywyh-starter-pack
+    container_name: lantern
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: ywyh-starter-pack
+      POSTGRES_DB: lantern
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:

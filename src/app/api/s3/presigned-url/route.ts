@@ -1,62 +1,65 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { type NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { env } from "@/lib/env/server";
-import { generateFileName } from "@/lib/utils/file";
-
-const s3 = new S3Client({
-  region: "auto",
-  endpoint: `https://${env.S3_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: {
-    // biome-ignore lint/style/noNonNullAssertion: temporary
-    accessKeyId: env.S3_ACCESS_KEY_ID!,
-    // biome-ignore lint/style/noNonNullAssertion: temporary
-    secretAccessKey: env.S3_SECRET_ACCESS_KEY!,
-  },
-});
-
-export async function POST(req: NextRequest) {
-  const data = await auth.api.getSession({
-    headers: req.headers,
-  });
-
-  if (!data?.user) {
-    return NextResponse.json({ message: "Not authenticated" }, { status: 401 });
-  }
-
-  const { type, size, checksum } = await req.json();
-
-  const fileName = generateFileName();
-
-  if (!env.S3_BUCKET_NAME) throw new Error("Bucked name missing");
-
-  const putObjectCommand = new PutObjectCommand({
-    Bucket: env.S3_BUCKET_NAME,
-    Key: fileName,
-    ContentType: type,
-    ContentLength: size,
-    ChecksumSHA256: checksum,
-    Metadata: {
-      userId: data.user.id,
-    },
-  });
-
+import { sql } from "drizzle-orm";
+import sharp from "sharp";
+import { collect, object } from "@/lib/actions/file";
+import db from "@/lib/db";
+import { uploads } from "@/lib/db/schema";
+import { limit, member } from "@/lib/member";
+import { visible } from "@/lib/policy";
+export async function POST(req: Request) {
+  const u = await member(req.headers);
+  if (!u) return new Response(null, { status: 401 });
   try {
-    const preSignedUrl = await getSignedUrl(s3, putObjectCommand, {
-      expiresIn: 3600,
+    limit(req, u.id, "upload");
+    const size = Number(req.headers.get("content-length"));
+    if (!size || size > 5242880) throw Error();
+    const file = sharp(Buffer.from(await req.arrayBuffer()), {
+      limitInputPixels: 25000000,
+      failOn: "error",
     });
-    return NextResponse.json({
-      key: fileName,
-      url: preSignedUrl,
-      name: fileName,
-      type,
-      size,
-    });
+    const meta = await file.metadata();
+    if (
+      !["jpeg", "png", "webp"].includes(meta.format) ||
+      `image/${meta.format}` !== req.headers.get("content-type") ||
+      (meta.pages || 1) > 1
+    )
+      throw Error();
+    const {
+      data,
+      info: { width, height },
+    } = await file
+      .rotate()
+      .resize(2400, 2400, { fit: "inside", withoutEnlargement: true })
+      .webp()
+      .toBuffer({ resolveWithObject: true });
+    const name = crypto.randomUUID();
+    await collect();
+    await db.insert(uploads).values({ uid: u.id, key: name, width, height });
+    await object(name, "write", data);
+    return Response.json({ name, error: null, message: null });
   } catch {
-    return NextResponse.json(
-      { message: "Failed to generate pre-signed URL" },
-      { status: 500 },
-    );
+    return new Response(null, { status: 400 });
   }
+}
+export async function GET(req: Request) {
+  const u = await member(req.headers),
+    key = new URL(req.url).searchParams.get("key");
+  if (
+    u &&
+    key &&
+    (
+      await db.execute(
+        sql`select from ${visible(u.id)} c join (select source,post_id id from post_images union all select source,comment_id from comment_attachments where type='image') a on a.id=c.id where source=${key}`,
+      )
+    ).rowCount
+  ) {
+    const bytes = await object(key, "read");
+    if (bytes)
+      return new Response(new Uint8Array(bytes), {
+        headers: {
+          "Content-Type": "image/webp",
+          "Cache-Control": "private, no-store",
+        },
+      });
+  }
+  return new Response(null, { status: 404 });
 }

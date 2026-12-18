@@ -1,30 +1,3 @@
-import "dotenv";
-import Crypto from "node:crypto";
-import { env } from "@/lib/env/client";
-
-export function getFileUrl(name: string | null) {
-  if (name === "default") return "/images/pfp.png";
-  if (name?.includes("http")) return name;
-
-  if (process.env.STORAGE_PROVIDER === "s3") {
-    return `${env.NEXT_PUBLIC_S3_DEV_URL}${name}`;
-  } else {
-    return `https://files.catbox.moe/${name}`;
-  }
-}
-
-export const generateFileName = (bytes = 32) =>
-  Crypto.randomBytes(bytes).toString("hex");
-
-export function isValidURL(url: string) {
-  try {
-    new URL(url);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export async function computeSHA256(file: File): Promise<string> {
   const arrayBuffer = await file.arrayBuffer();
   const hashBuffer = await crypto.subtle.digest("SHA-256", arrayBuffer);

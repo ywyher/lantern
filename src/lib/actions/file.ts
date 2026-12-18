@@ -1,80 +1,64 @@
-"use server";
-
-import { S3Client } from "@aws-sdk/client-s3";
-import { headers } from "next/headers";
-import { getStorageProvider } from "@/lib/actions/config";
-import { auth } from "@/lib/auth";
-import { env } from "@/lib/env/server";
-import { CatboxProvider } from "@/lib/providers/catbox";
-import { S3Provider } from "@/lib/providers/s3";
-import type { DeleteResult } from "@/types/file";
-import type { StorageProvider } from "@/types/storage";
-
-export async function getS3Client() {
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { sql } from "drizzle-orm";
+import db from "../db";
+import { env } from "../env/server";
+export function getS3Client() {
+  if (!env.S3_ACCESS_KEY_ID || !env.S3_SECRET_ACCESS_KEY || !env.S3_ACCOUNT_ID)
+    throw Error("R2 credentials missing");
   return new S3Client({
     region: "auto",
     endpoint: `https://${env.S3_ACCOUNT_ID}.r2.cloudflarestorage.com`,
     credentials: {
-      // biome-ignore lint/style/noNonNullAssertion: temporary
-      accessKeyId: env.S3_ACCESS_KEY_ID!,
-      // biome-ignore lint/style/noNonNullAssertion: temporary
-      secretAccessKey: env.S3_SECRET_ACCESS_KEY!,
+      accessKeyId: env.S3_ACCESS_KEY_ID,
+      secretAccessKey: env.S3_SECRET_ACCESS_KEY,
     },
   });
 }
-
-async function getDeleteProvider(): Promise<StorageProvider> {
-  const storageProvider = await getStorageProvider();
-
-  switch (storageProvider) {
-    case "s3":
-      return new S3Provider();
-    case "catbox":
-      return new CatboxProvider();
-    default:
-      console.warn(
-        `Unknown storage provider: ${storageProvider}, defaulting to S3`,
-      );
-      return new S3Provider();
+export async function object(
+  Key: string,
+  action: "read" | "write" | "delete",
+  bytes?: Buffer,
+) {
+  const Bucket = env.S3_BUCKET_NAME;
+  if (!/^[a-f0-9-]{36}$/.test(Key)) throw Error();
+  if (!Bucket) {
+    const path = `.lantern/${Key}`;
+    await mkdir(".lantern", { recursive: true, mode: 0o700 });
+    if (action === "read") return readFile(path);
+    if (bytes) await writeFile(path, bytes, { mode: 0o600 });
+    else await rm(path, { force: true });
+    return;
   }
+  const client = getS3Client();
+  if (action === "read")
+    return (
+      await client.send(new GetObjectCommand({ Key, Bucket }))
+    ).Body?.transformToByteArray();
+  if (bytes)
+    await client.send(
+      new PutObjectCommand({
+        Key,
+        Bucket,
+        Body: bytes,
+        ContentType: "image/webp",
+      }),
+    );
+  else await client.send(new DeleteObjectCommand({ Key, Bucket }));
 }
-
-// Single unified delete action
-export async function deleteFiles({
-  identifiers,
-}: {
-  identifiers: string[];
-}): Promise<DeleteResult> {
-  // Authentication check
-  const requestHeaders = await headers();
-  const data = await auth.api.getSession({
-    headers: requestHeaders,
-  });
-
-  if (!data?.user) {
-    return {
-      message: null,
-      error: "Not authenticated",
-    };
-  }
-
-  if (!identifiers.length) {
-    return {
-      message: null,
-      error: "No files to delete",
-    };
-  }
-
-  try {
-    const provider = await getDeleteProvider();
-    return await provider.deleteFiles(identifiers);
-  } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Failed to delete files";
-
-    return {
-      message: null,
-      error: errorMessage,
-    };
+export async function collect() {
+  await db.execute(
+    sql`delete from uploads where created<now()-interval '1 hour'`,
+  );
+  for (const { key } of (
+    await db.execute<{ key: string }>(sql`select key from garbage`)
+  ).rows) {
+    await object(key, "delete");
+    await db.execute(sql`delete from garbage where key=${key}`);
   }
 }

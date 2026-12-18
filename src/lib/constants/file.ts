@@ -1,7 +1,7 @@
 import type { UploadOptions } from "@/types/file";
 
 export const FILE_TYPES = {
-  IMAGES: ["image/"],
+  IMAGES: ["image/jpeg", "image/png", "image/webp"],
   VIDEOS: ["video/"],
   DOCUMENTS: [
     "application/pdf",

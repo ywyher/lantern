@@ -5,3 +5,4 @@ export * from "./auth";
 
 export type User = InferSelectModel<typeof user>;
 export type Session = InferSelectModel<typeof session>;
+export * from "./community";

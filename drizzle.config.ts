@@ -2,9 +2,7 @@ import * as dotenv from "dotenv";
 import type { Config } from "drizzle-kit";
 import { defineConfig } from "drizzle-kit";
 
-const isProdEnv = process.env.NODE_ENV === "production";
-dotenv.config({ path: isProdEnv ? ".env.production" : ".env.development" });
-
+dotenv.config({ path: [".env.local", ".env"] });
 export default defineConfig({
   out: "./drizzle",
   schema: "./src/lib/db/schema/index.ts",

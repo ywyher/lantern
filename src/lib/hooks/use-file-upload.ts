@@ -1,8 +1,6 @@
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import { getStorageProvider } from "@/lib/actions/config";
 import { FILE_UPLOAD_DEFAULT_OPTIONS } from "@/lib/constants/file";
-import { CatboxProvider } from "@/lib/providers/catbox";
 import { S3Provider } from "@/lib/providers/s3";
 import { processInChunks } from "@/lib/utils/file";
 import type {
@@ -24,21 +22,10 @@ export function useFileUpload() {
     currentFileName?: string;
   } | null>(null);
 
-  const getProvider = useCallback(async (): Promise<StorageProvider> => {
-    const storageProvider = await getStorageProvider();
-
-    switch (storageProvider) {
-      case "s3":
-        return new S3Provider();
-      case "catbox":
-        return new CatboxProvider();
-      default:
-        console.warn(
-          `Unknown storage provider: ${storageProvider}, defaulting to S3`,
-        );
-        return new S3Provider();
-    }
-  }, []);
+  const getProvider = useCallback(
+    async (): Promise<StorageProvider> => new S3Provider(),
+    [],
+  );
 
   const uploadSingleFile = useCallback(
     async ({
