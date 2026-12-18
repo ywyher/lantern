@@ -13,6 +13,7 @@ const id = z.string().min(1).max(100);
 const body = z.string().trim().min(1).max(8000);
 const message = body.max(2000);
 const media = {
+  gif: gifSchema.optional(),
   key: z.uuid().optional(),
   alt: z.string().max(150).default(""),
   body: z.string().trim().max(8000).default(""),
@@ -34,10 +35,10 @@ export const command = z.discriminatedUnion("op", [
     followInterests: z.boolean().default(false),
   }),
   z.object({ op: z.literal("erase") }),
-  z.object({ op: z.literal("read") }),
+  z.object({ op: z.literal("read"), id: id.optional() }),
   target("follow").extend({ following: z.boolean() }),
   target("block"),
-  target("request"),
+  target("request").extend({ fromProfile: z.boolean().optional() }),
   target("accept"),
   target("decline"),
   target("friend"),
@@ -52,7 +53,6 @@ export const command = z.discriminatedUnion("op", [
   target("comment").extend({
     ...media,
     parent: id.optional(),
-    gif: gifSchema.optional(),
   }),
   z.object({ op: z.literal("chat"), space, body: message }),
   z.object({

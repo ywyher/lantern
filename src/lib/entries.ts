@@ -2,6 +2,7 @@ import { z } from "zod";
 export const entryFilter = z.object({
   scope: z.enum([
     "feed",
+    "post",
     "space",
     "chat",
     "comments",

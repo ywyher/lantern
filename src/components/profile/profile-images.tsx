@@ -3,12 +3,14 @@ import { Camera } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Avatar } from "@/components/avatar";
+import { ConfirmButton } from "@/components/confirm-button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import type { ProfileField } from "@/lib/commands";
 import { useDirectory } from "@/lib/hooks/use-community";
 import { useProfileFiles } from "@/lib/hooks/use-profile-files";
@@ -37,7 +39,7 @@ function EditableImage({
   const title = field === "image" ? t("uploadPhoto") : t("uploadBanner");
   return (
     <>
-      <input
+      <Input
         hidden
         type="file"
         aria-label={title}
@@ -108,10 +110,6 @@ export function ProfileImages({
     <span className="cover-paper" />
   );
   const photo = <Avatar n={person.data.avatar} image={person.image} />;
-  function remove(field: ProfileField) {
-    if (confirm(t("deleteConfirm")))
-      act({ op: "profileMedia", field, key: null });
-  }
   return (
     <section className="profile-images">
       {(person.banner || editable) && (
@@ -133,14 +131,22 @@ export function ProfileImages({
       {editable && (
         <div className="row actions">
           {person.image && (
-            <button type="button" onClick={() => remove("image")}>
-              {t("removePhoto")}
-            </button>
+            <ConfirmButton
+              label={t("removePhoto")}
+              question={t("deleteConfirm")}
+              onAccept={() =>
+                act({ op: "profileMedia", field: "image", key: null })
+              }
+            />
           )}
           {person.banner && (
-            <button type="button" onClick={() => remove("banner")}>
-              {t("removeBanner")}
-            </button>
+            <ConfirmButton
+              label={t("removeBanner")}
+              question={t("deleteConfirm")}
+              onAccept={() =>
+                act({ op: "profileMedia", field: "banner", key: null })
+              }
+            />
           )}
         </div>
       )}

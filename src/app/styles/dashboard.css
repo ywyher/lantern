@@ -167,3 +167,14 @@ hr {
     flex-wrap: wrap;
   }
 }
+
+.account-status,
+.line[data-selected] {
+  background: var(--tint);
+  color: var(--sage);
+  border-radius: 12px;
+  padding: 4px 12px;
+}
+.line[data-selected] {
+  padding: 12px;
+}

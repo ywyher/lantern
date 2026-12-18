@@ -1,13 +1,21 @@
 "use client";
+import { DatePicker } from "@/components/composer/date-picker";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useApp } from "@/lib/providers/member-provider";
 export function JournalFields({
   win,
+  day,
+  selectDay,
   shared,
   share,
   anon,
   hide,
 }: {
   win: boolean;
+  day?: Date;
+  selectDay: (day?: Date) => void;
   shared: boolean;
   share: (v: boolean) => void;
   anon: boolean;
@@ -19,11 +27,8 @@ export function JournalFields({
     <>
       {win && (
         <>
-          <label>
-            {t("optionalDate")}
-            <input name="day" type="date" />
-          </label>
-          <input
+          <DatePicker day={day} select={selectDay} />{" "}
+          <Input
             name="note"
             maxLength={300}
             placeholder={t("optionalNote")}
@@ -32,24 +37,19 @@ export function JournalFields({
         </>
       )}
       {
-        <label className="row">
-          <input
-            type="checkbox"
+        <Label className="row">
+          <Checkbox
             checked={shared}
-            onChange={(e) => share(e.target.checked)}
+            onCheckedChange={(e) => share(e === true)}
           />
           {t("shareWithMembers")}
-        </label>
+        </Label>
       }
       {letter && (
-        <label className="row">
-          <input
-            type="checkbox"
-            checked={anon}
-            onChange={(e) => hide(e.target.checked)}
-          />
+        <Label className="row">
+          <Checkbox checked={anon} onCheckedChange={(e) => hide(e === true)} />
           {t("anonymous")}
-        </label>
+        </Label>
       )}
     </>
   );

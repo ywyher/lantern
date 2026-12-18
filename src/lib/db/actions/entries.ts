@@ -17,6 +17,9 @@ export const react: Action<"react"> = async ({ tx, viewer: me, input }) => {
       !["dm", "chat"].includes(item.kind) &&
       (body === "❤️" || body === "🤗"),
   );
+  await tx.execute(
+    sql`delete from notices where actor=${uid} and target=${id} and kind='New reaction'`,
+  );
   const deleted = await tx.execute(
     sql`delete from reactions where uid=${uid} and target=${id} and kind=${body}`,
   );
@@ -28,7 +31,7 @@ export const react: Action<"react"> = async ({ tx, viewer: me, input }) => {
         target: [s.reactions.uid, s.reactions.target],
         set: { kind: body },
       });
-    await notifyMember(tx, uid, item.uid, "New reaction");
+    await notifyMember(tx, uid, item.uid, "New reaction", { target: id });
   }
 };
 export const changeEntry: Action<"edit" | "remove" | "share"> = async ({

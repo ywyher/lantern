@@ -23,22 +23,37 @@ export const requestMatch: Action<"request"> = async ({
   const uid = me.id;
   const { id } = input;
   requireValue(id !== uid);
-  const ps = await tx
-    .select()
-    .from(s.profiles)
-    .where(
-      sql`uid in (${id},${uid}) and data->>'matching'='true' and ${allowed(uid, id)}`,
+  if (input.fromProfile) {
+    const result = await tx.execute(
+      sql`select uid from profiles where uid=${id} and data->>'messageRequests'='true' and ${allowed(uid, id)} for share`,
     );
-  requireValue(
-    ps.length === 2 &&
-      match(publicProfile(ps[0].data), publicProfile(ps[1].data)).score,
-  );
+    requireValue(result.rowCount);
+  } else {
+    const ps = await tx
+      .select()
+      .from(s.profiles)
+      .where(
+        sql`uid in (${id},${uid}) and data->>'matching'='true' and ${allowed(uid, id)}`,
+      );
+    requireValue(
+      ps.length === 2 &&
+        match(publicProfile(ps[0].data), publicProfile(ps[1].data)).score,
+    );
+  }
   const [room] = await tx
     .insert(s.conversations)
     .values({ sender: uid, recipient: id })
+    .onConflictDoNothing()
     .returning();
+  requireValue(room);
   await tx
     .insert(s.participants)
     .values([uid, id].map((uid) => ({ uid, room: room.id })));
-  await notifyMember(tx, uid, id, "Connection request");
+  await notifyMember(
+    tx,
+    uid,
+    id,
+    input.fromProfile ? "Message request" : "Connection request",
+    { room: room.id },
+  );
 };

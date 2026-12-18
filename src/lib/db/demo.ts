@@ -104,6 +104,28 @@ async function seedThreads(tx: Transaction) {
         { uid: author, target: parent, kind: "🤗" },
       ])
       .onConflictDoNothing();
+    if (i === 0) {
+      for (const [index, kind, target] of [
+        [1, "New comment", parent],
+        [2, "New reaction", post],
+      ] as const) {
+        await tx
+          .insert(s.notices)
+          .values({
+            id: `demo-notice-${index}`,
+            uid: "demo0",
+            actor: reader,
+            target,
+            kind,
+            seen: true,
+            created: ago(23 + index),
+          })
+          .onConflictDoUpdate({
+            target: s.notices.id,
+            set: { actor: reader, target },
+          });
+      }
+    }
     await tx
       .insert(s.spaceMessages)
       .values([
@@ -206,15 +228,17 @@ async function seedPersonal(tx: Transaction) {
   }
   await tx
     .insert(s.notices)
-    .values(
-      ["Connection request", "New comment", "New reaction"].map((kind, i) => ({
-        id: `demo-notice-${i}`,
-        uid: "demo0",
-        kind,
-        seen: i > 0,
-      })),
-    )
-    .onConflictDoNothing();
+    .values({
+      id: "demo-notice-0",
+      uid: "demo0",
+      actor: "demo2",
+      room: "demo-room-2",
+      kind: "Connection request",
+    })
+    .onConflictDoUpdate({
+      target: s.notices.id,
+      set: { actor: "demo2", room: "demo-room-2" },
+    });
   await tx
     .insert(s.posts)
     .values({

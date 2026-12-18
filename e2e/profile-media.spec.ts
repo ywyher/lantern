@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 import { mediaUrl } from "../src/lib/utils/media";
 import type { Directory } from "../src/types/community";
+import { signUp } from "./signup";
 
 test("profile photo and banner crop, replace, visibility and removal", async ({
   page,
@@ -26,18 +27,7 @@ test("profile photo and banner crop, replace, visibility and removal", async ({
   try {
     for (const [i, ctx] of [owner, other.request].entries()) {
       const username = name + i;
-      expect(
-        (
-          await ctx.post("/api/auth/sign-up/email", {
-            headers,
-            data: {
-              name: username,
-              email: `${username}@example.test`,
-              password: "Example-demo-123",
-            },
-          })
-        ).ok(),
-      ).toBe(true);
+      await signUp(ctx, username);
       expect(
         (
           await ctx.post("/api/account", {
@@ -86,8 +76,12 @@ test("profile photo and banner crop, replace, visibility and removal", async ({
         })
       ).status(),
     ).toBe(400);
-    page.on("dialog", (d) => d.accept());
+
     await page.getByRole("button", { name: "Remove banner" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Remove banner" })
+      .click();
     await expect(page.locator(".profile-cover img")).toHaveCount(0);
     expect((await owner.get(mediaUrl(banner))).status()).toBe(404);
     const uid = (await (await owner.get("/api/account")).json()).me.id;

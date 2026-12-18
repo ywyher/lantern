@@ -1,24 +1,28 @@
 "use client";
+import { useState } from "react";
 import { Block } from "@/components/block";
 import { Entries } from "@/components/entries/entries";
 import { slug, spaces } from "@/lib/community";
-import { useDirectory, useEntries } from "@/lib/hooks/use-community";
+import { useDirectory, useEntries, useRooms } from "@/lib/hooks/use-community";
 import { useApp } from "@/lib/providers/member-provider";
 import { ProfileImages } from "./profile-images";
 export function Profile({ username }: { username?: string }) {
-  const { t, me } = useApp();
+  const { t, me, act } = useApp();
+  const [busy, setBusy] = useState(false);
+  const rooms = useRooms();
   const { people } = useDirectory();
   const p = people.find((person) =>
     username ? person.name === username : person.id === me.id,
   );
   const items = useEntries("profile", p?.id);
   if (!p) return <p>{t("profileUnavailable")}</p>;
+  const room = rooms.find((r) => r.sender === p.id || r.recipient === p.id);
   const d = p.data;
   return (
     <>
       <ProfileImages person={p} editable={p.id === me.id} />
       <h1>{p.name}</h1>
-      <p dir="auto">{d.bio}</p>
+      {d.bio && <p dir="auto">{d.bio}</p>}
       {(["role", "type", "stage", "interests", "intents"] as const).map((k) =>
         d[k]?.length ? (
           <p key={k}>
@@ -42,7 +46,33 @@ export function Profile({ username }: { username?: string }) {
           {t("settings")}
         </a>
       ) : (
-        <Block id={p.id} />
+        <div className="row">
+          {room ? (
+            <a className="chip" href={`/messages?room=${room.id}`}>
+              {room.accepted
+                ? t("chat")
+                : room.sender === me.id
+                  ? t("pending")
+                  : t("messageRequest")}
+            </a>
+          ) : (
+            p.canRequest && (
+              <button
+                type="button"
+                className="primary"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  await act({ op: "request", id: p.id, fromProfile: true });
+                  setBusy(false);
+                }}
+              >
+                {t("sendMessageRequest")}
+              </button>
+            )
+          )}
+          <Block id={p.id} />
+        </div>
       )}
       <h2>{t("shared")}</h2>
       <Entries

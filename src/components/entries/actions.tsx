@@ -1,11 +1,24 @@
 "use client";
 import { Flag, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 import { toast } from "sonner";
+import { ConfirmButton } from "@/components/confirm-button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { useApp } from "@/lib/providers/member-provider";
 import type { Entry } from "@/types/community";
 export function EntryActions({
   item: c,
   count,
+  discussion,
 
   onToggle,
   onEdit,
@@ -13,6 +26,7 @@ export function EntryActions({
 }: {
   item: Entry;
   count: number;
+  discussion: boolean;
   onToggle: () => void;
   onEdit: () => void;
   reply?: (entry: Entry) => void;
@@ -37,7 +51,13 @@ export function EntryActions({
             {body} {i ? c.hugs : c.hearts}
           </button>
         ))}
-      {c.shared && (c.kind === "post" || c.kind === "win") && (
+      {c.kind === "post" && !discussion && (
+        <Link prefetch={false} href={`/posts/${id}`}>
+          <MessageCircle size={16} />
+          {t("comments")} {count}
+        </Link>
+      )}
+      {c.shared && c.kind === "win" && (
         <button type="button" onClick={onToggle}>
           <MessageCircle size={16} />
           {t("comments")} {count}
@@ -48,17 +68,22 @@ export function EntryActions({
           {t("reply")}
         </button>
       )}
-      {own && (c.kind === "win" || c.kind === "letter") && (
-        <button
-          type="button"
-          onClick={() => {
-            if (c.shared || confirm(t("shareConfirm")))
-              act({ op: "share", id, shared: !c.shared });
-          }}
-        >
-          {c.shared ? t("makePrivate") : t("share")}
-        </button>
-      )}
+      {own &&
+        (c.kind === "win" || c.kind === "letter") &&
+        (c.shared ? (
+          <button
+            type="button"
+            onClick={() => act({ op: "share", id, shared: false })}
+          >
+            {t("makePrivate")}
+          </button>
+        ) : (
+          <ConfirmButton
+            label={t("share")}
+            question={t("shareConfirm")}
+            onAccept={() => act({ op: "share", id, shared: true })}
+          />
+        ))}
       {own ? (
         <>
           {!chat && (
@@ -66,30 +91,68 @@ export function EntryActions({
               {t("edit")}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              if (confirm(t("deleteConfirm"))) act({ op: "remove", id });
-            }}
-          >
-            {t("delete")}
-          </button>
+          <ConfirmButton
+            label={t("delete")}
+            question={t("deleteConfirm")}
+            onAccept={() => act({ op: "remove", id })}
+          />
         </>
       ) : (
-        <button
-          type="button"
-          aria-label={t("report")}
-          onClick={() => {
-            const body = prompt(t("reportPrompt"));
-            if (body)
-              act({ op: "report", id, body }).then(
-                (ok) => ok && toast.success(t("reportSent")),
-              );
-          }}
-        >
-          <Flag size={15} />
-        </button>
+        <ReportButton id={id} />
       )}
     </div>
+  );
+}
+function ReportButton({ id }: { id: string }) {
+  const { act, t } = useApp();
+  const [open, setOpen] = useState(false);
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button type="button" aria-label={t("report")}>
+          <Flag size={15} />
+        </button>
+      </DialogTrigger>
+      <DialogContent className="lantern-dialog" showCloseButton={false}>
+        <DialogTitle>{t("report")}</DialogTitle>
+        <DialogDescription>{t("reportPrompt")}</DialogDescription>
+        <form
+          className="stack"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            if (await act({ op: "report", id, body })) {
+              setBody("");
+              setOpen(false);
+              toast.success(t("reportSent"));
+            }
+            setBusy(false);
+          }}
+        >
+          <Textarea
+            dir="auto"
+            aria-label={t("reportPrompt")}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            maxLength={8000}
+            required
+          />
+          <div className="row justify-end">
+            <DialogClose asChild>
+              <button type="button">{t("cancel")}</button>
+            </DialogClose>
+            <button
+              className="primary"
+              disabled={busy || !body.trim()}
+              type="submit"
+            >
+              {t("send")}
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

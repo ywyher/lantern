@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { ThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { ReactQueryProvider } from "@/lib/providers/react-query-provider";
 
 const display = localFont({
@@ -41,7 +41,7 @@ export default async function Layout({
           <NuqsAdapter>
             <ReactQueryProvider>
               {children}
-              <Toaster />
+              <Toaster dir={ar ? "rtl" : "ltr"} />
             </ReactQueryProvider>
           </NuqsAdapter>
         </ThemeProvider>

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { type AuthMode, submitAuth } from "@/lib/actions/auth";
 import { loginSchema } from "@/lib/community";
 import { translate } from "@/lib/locale";
@@ -46,26 +48,26 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
               : login}
       </h1>
       {sign && (
-        <label>
+        <Label>
           {t("usernameHint")}
-          <input autoComplete="username" {...register("name")} />
-        </label>
+          <Input autoComplete="username" {...register("name")} />
+        </Label>
       )}
       {!reset && (
-        <label>
+        <Label>
           {t("emailHint")}
-          <input type="email" autoComplete="email" {...register("email")} />
-        </label>
+          <Input type="email" autoComplete="email" {...register("email")} />
+        </Label>
       )}
       {!forgot && (
-        <label>
+        <Label>
           {t("passwordHint")}
-          <input
+          <Input
             type="password"
             autoComplete={sign || reset ? "new-password" : "current-password"}
             {...register("password")}
           />
-        </label>
+        </Label>
       )}
       <Button className="primary" disabled={isSubmitting} type="submit">
         {sign

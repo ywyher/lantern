@@ -28,7 +28,7 @@ export const updateConversation: Action<
       .update(s.conversations)
       .set({ accepted: true })
       .where(eq(s.conversations.id, id));
-    await notifyMember(tx, uid, other, "Connected");
+    await notifyMember(tx, uid, other, "Connected", { room: id });
     return;
   }
   requireValue(room.accepted);
@@ -48,7 +48,9 @@ export const updateConversation: Action<
         .set({ accepted: true })
         .where(eq(s.friendships.room, id));
     } else await tx.insert(s.friendships).values({ sender: uid, room: id });
-    await notifyMember(tx, uid, other, f ? "New friend" : "Friend request");
+    await notifyMember(tx, uid, other, f ? "New friend" : "Friend request", {
+      room: id,
+    });
   }
   if (op === "dm") {
     const { body } = input;
@@ -60,6 +62,6 @@ export const updateConversation: Action<
         )
       ).length
     )
-      await notifyMember(tx, uid, other, "New message");
+      await notifyMember(tx, uid, other, "New message", { room: id });
   }
 };
