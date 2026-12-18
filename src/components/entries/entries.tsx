@@ -1,4 +1,5 @@
 import { LockKeyhole } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { By } from "@/components/avatar";
 import { Composer } from "@/components/composer/composer";
@@ -40,6 +41,13 @@ export function EntryCard({
     setHighlight(true);
     document.getElementById(c.id)?.scrollIntoView({ block: "center" });
   }, [c.id]);
+  const replies = new Map<string, Entry[]>();
+  for (const item of comments) {
+    if (!item.parent) continue;
+    const group = replies.get(item.parent) ?? [];
+    group.push(item);
+    replies.set(item.parent, group);
+  }
   const name = people.find((p) => p.id === target?.uid)?.name;
   const id = c.id;
   return (
@@ -52,11 +60,11 @@ export function EntryCard({
         <By id={c.anon ? null : c.uid} />
         <small>
           {c.space && (
-            <a href={`/spaces/${c.space}`}>
+            <Link href={`/spaces/${c.space}`}>
               {t.label(spaces.find((s) => slug(s) === c.space) || "")}
-            </a>
-          )}{" "}
-          ·{" "}
+            </Link>
+          )}
+          {c.space && " · "}
           {new Date(c.created).toLocaleString(ar ? "ar" : "en", {
             month: "short",
             day: "numeric",
@@ -73,10 +81,18 @@ export function EntryCard({
       )}
       {edit ? (
         <div className="stack">
-          <Textarea value={draft} onChange={(e) => change(e.target.value)} />
+          <Textarea
+            aria-label={t("edit")}
+            dir="auto"
+            maxLength={c.kind === "win" ? 300 : 8000}
+            value={draft}
+            onChange={(e) => change(e.target.value)}
+          />
           <Crisis text={draft} />
           <button
             type="button"
+            disabled={!draft.trim() || draft === c.body}
+            className="primary"
             onClick={async () => {
               if (await act({ op: "edit", id, body: draft })) editing(false);
             }}
@@ -88,9 +104,18 @@ export function EntryCard({
           </button>
         </div>
       ) : (
-        <p dir="auto">{c.body}</p>
+        c.body && <p dir="auto">{c.body}</p>
       )}
-      {c.day && <small>{c.day}</small>}
+      {c.day && (
+        <small>
+          <time dateTime={c.day}>
+            {new Date(`${c.day.slice(0, 10)}T12:00:00`).toLocaleDateString(
+              ar ? "ar" : "en",
+              { dateStyle: "medium" },
+            )}
+          </time>
+        </small>
+      )}
       {c.note && <p dir="auto">{c.note}</p>}
       {c.source && <Media source={c.source} alt={c.alt} />}
       <EntryActions
@@ -127,7 +152,7 @@ export function EntryCard({
                 key={c.id}
                 expanded={discussion}
                 comment={c}
-                replies={comments.filter((r) => r.parent === c.id)}
+                replies={replies.get(c.id) ?? []}
                 reply={respond}
               />
             ))}
@@ -137,11 +162,10 @@ export function EntryCard({
             </button>
           )}
           <Composer
-            key={target?.id || "new"}
             op="comment"
             id={id}
             parent={target?.id}
-            initial={target?.parent ? `@${name} ` : ""}
+            mention={target?.parent ? name : undefined}
             done={() => respond(undefined)}
           />
         </div>

@@ -5,6 +5,16 @@ import { useApp } from "@/lib/providers/member-provider";
 export function Media({ source, alt }: { source: string; alt?: string }) {
   const { t } = useApp(),
     [load, set] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (failed)
+    return (
+      <div className="row muted">
+        <span dir="auto">{alt || t("imageUnavailable")}</span>
+        <button type="button" onClick={() => setFailed(false)}>
+          {t("retry")}
+        </button>
+      </div>
+    );
   const gif = source.startsWith("https://");
   if (gif && !load)
     return (
@@ -14,6 +24,7 @@ export function Media({ source, alt }: { source: string; alt?: string }) {
     );
   return (
     <Image
+      onError={() => setFailed(true)}
       unoptimized
       width={600}
       height={400}

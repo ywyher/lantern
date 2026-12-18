@@ -26,19 +26,19 @@ export function Composer({
   space,
   id,
   parent,
-  initial = "",
+  mention,
   done,
 }: {
   op: Entry["kind"];
   space?: string;
   id?: string;
   parent?: string;
-  initial?: string;
+  mention?: string;
   done?: () => void;
 }) {
   const { act, t, ar, klipy } = useApp();
   const [day, selectDay] = useState<Date>();
-  const [body, set] = useState(initial),
+  const [body, set] = useState(""),
     [tag, tagged] = useState(space || ""),
     [shared, share] = useState(false),
     [anon, hide] = useState(true);
@@ -95,7 +95,14 @@ export function Composer({
       function submission(): Command {
         switch (op) {
           case "comment":
-            return { op, body, id: id || "", parent, gif, ...media };
+            return {
+              op,
+              body: mention ? `@${mention} ${body}` : body,
+              id: id || "",
+              parent,
+              gif,
+              ...media,
+            };
           case "post":
             return { op, body, gif, space: tag || undefined, ...media };
           case "dm":
@@ -117,6 +124,7 @@ export function Composer({
       if (await act(submission())) {
         form.reset();
         selectDay(undefined);
+        tagged(space || "");
         set("");
         choose(undefined);
         select(undefined);
@@ -130,7 +138,7 @@ export function Composer({
     }
   }
   return (
-    <form className={`composer stack ${op}`} onSubmit={submit}>
+    <form className={`composer stack ${op}`} aria-busy={busy} onSubmit={submit}>
       {letter && <LetterPrompts onSelect={(s) => set(`${s},\n${body}`)} />}
       <Textarea
         ref={editor}
@@ -146,7 +154,9 @@ export function Composer({
         onChange={(e) => set(e.target.value)}
         aria-label={prompt}
         placeholder={prompt}
-        maxLength={chat ? 2000 : win ? 300 : 8000}
+        maxLength={
+          chat ? 2000 : win ? 300 : 8000 - (mention ? mention.length + 2 : 0)
+        }
       />
       <Crisis text={body} />
       {(letter || win) && (

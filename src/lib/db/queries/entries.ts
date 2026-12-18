@@ -8,6 +8,7 @@ export async function entries(
   { scope, target, count }: EntryFilter,
 ) {
   const filters = {
+    sharedWin: sql`kind='win' and shared and id=${target}`,
     post: sql`kind='post' and id=${target}`,
     feed: sql`kind='post' or (kind='win' and shared)`,
     space: sql`kind='post' and space=${target}`,

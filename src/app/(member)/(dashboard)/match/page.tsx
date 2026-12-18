@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { By } from "@/components/avatar";
 import { defaults } from "@/lib/community";
@@ -6,6 +8,7 @@ import { useDirectory } from "@/lib/hooks/use-community";
 import { match, publicProfile } from "@/lib/policy";
 import { useApp } from "@/lib/providers/member-provider";
 export default function MatchPage() {
+  const router = useRouter();
   const { profile, t, act } = useApp();
   const { people, suggested } = useDirectory();
   const [find, search] = useState(false);
@@ -16,9 +19,9 @@ export default function MatchPage() {
       <h1>{t("someoneLikeMe")}</h1>
       <p>{t("matchingIntro")}</p>
       {!profile?.matching ? (
-        <a href="/settings" className="primary">
+        <Link href="/settings" className="primary">
           {t("enableMatching")}
-        </a>
+        </Link>
       ) : !find ? (
         <button type="button" className="primary" onClick={() => search(true)}>
           {t("findSomeone")}
@@ -39,7 +42,7 @@ export default function MatchPage() {
             type="button"
             onClick={async () => {
               if (await act({ op: "request", id: person.id }))
-                location.assign("/messages");
+                router.push("/messages");
             }}
           >
             {t("sendRequest")}

@@ -56,6 +56,8 @@ Use `bun run generate` and `bun run migrate` for schema changes. Preserve the SQ
 | A page or URL | `src/app/(public)` or `src/app/(member)`. Parenthesized folders group layouts without changing URLs. |
 | Member or admin access | `src/lib/session.ts`, member layouts and `src/app/(member)/(dashboard)/admin/layout.tsx`. API access is checked separately. |
 | Copy or translations | `src/lib/locales/en.ts` and `ar.ts` share typed message keys. `labels.ts` maps existing database values to keys. |
+| Navigation and motion | Use `next/link` for destinations. `src/components/dashboard.tsx` keeps navigation mounted and keys the content by pathname. `src/app/styles/dashboard.css` defines the entry motion and respects reduced motion. |
+| Discussion pages | `src/components/entries/discussion-page.tsx` checks visibility for `/posts/[id]` and `/wins/[id]`. Both routes reuse the thread renderer. |
 | A form or editor | `src/components/auth`, `composer` or `profile`. Route-specific components stay next to their page. |
 | A read request | `src/lib/hooks/use-community.ts` → `src/lib/queries/community.ts` → `src/app/api` → `src/lib/db/queries`. |
 | A write request | `src/lib/commands.ts` validates the payload. `src/lib/actions/community.ts` chooses the endpoint. Each route registers handlers in `src/lib/db/actions`. |

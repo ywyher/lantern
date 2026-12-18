@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useApp } from "@/lib/providers/member-provider";
 export function Crisis({ text }: { text: string }) {
   const { t } = useApp();
@@ -7,9 +8,9 @@ export function Crisis({ text }: { text: string }) {
   ) ? (
     <aside className="support">
       {t("crisisMessage")}{" "}
-      <a href="/support" target="_blank" rel="noreferrer">
+      <Link href="/support" target="_blank" rel="noreferrer">
         {t("findSupport")}
-      </a>
+      </Link>
     </aside>
   ) : null;
 }

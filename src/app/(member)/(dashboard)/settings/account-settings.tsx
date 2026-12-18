@@ -1,5 +1,6 @@
 "use client";
 import ky from "ky";
+import Link from "next/link";
 import { toast } from "sonner";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Input } from "@/components/ui/input";
@@ -10,15 +11,22 @@ export function AccountSettings() {
   return (
     <>
       <hr />
+      <h2>{t("changePassword")}</h2>
       <form
+        noValidate
         className="stack"
         onSubmit={async (e) => {
           e.preventDefault();
           const form = e.currentTarget;
+          const data = Object.fromEntries(new FormData(form));
+          if (!data.currentPassword || String(data.newPassword).length < 8) {
+            toast.error(t("passwordHint"));
+            return;
+          }
           try {
             await ky.post("/api/auth/change-password", {
               json: {
-                ...Object.fromEntries(new FormData(form)),
+                ...data,
                 revokeOtherSessions: true,
               },
             });
@@ -31,19 +39,30 @@ export function AccountSettings() {
       >
         <Label>
           {t("currentPassword")}
-          <Input required name="currentPassword" type="password" />
+          <Input
+            autoComplete="current-password"
+            required
+            name="currentPassword"
+            type="password"
+          />
         </Label>
         <Label>
           {t("newPassword")}
-          <Input name="newPassword" type="password" required minLength={8} />
+          <Input
+            autoComplete="new-password"
+            name="newPassword"
+            type="password"
+            required
+            minLength={8}
+          />
         </Label>
         <button type="submit" className="chip">
           {t("changePassword")}
         </button>
       </form>
-      <a href="/api/account/export" download>
+      <Link href="/api/account/export" prefetch={false} download>
         {t("exportData")}
-      </a>
+      </Link>
       <ConfirmButton
         label={t("eraseAccount")}
         question={t("eraseConfirm")}

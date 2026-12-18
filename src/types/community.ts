@@ -39,6 +39,7 @@ export type Room = {
 };
 export type Viewer = { id: string; name: string; role: string };
 export type Notice = {
+  entryKind: Entry["kind"] | null;
   created: string;
   name: string | null;
   room: string | null;

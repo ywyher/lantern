@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Block } from "@/components/block";
 import { Entries } from "@/components/entries/entries";
@@ -36,25 +37,25 @@ export function Profile({ username }: { username?: string }) {
       )}
       <div className="row">
         {p.spaces.map((s) => (
-          <a className="chip" key={s} href={`/spaces/${s}`}>
+          <Link className="chip" key={s} href={`/spaces/${s}`}>
             {t.label(spaces.find((v) => slug(v) === s) || s)}
-          </a>
+          </Link>
         ))}
       </div>
       {p.id === me.id ? (
-        <a className="chip" href="/settings">
+        <Link className="chip" href="/settings">
           {t("settings")}
-        </a>
+        </Link>
       ) : (
         <div className="row">
           {room ? (
-            <a className="chip" href={`/messages?room=${room.id}`}>
+            <Link className="chip" href={`/messages?room=${room.id}`}>
               {room.accepted
                 ? t("chat")
                 : room.sender === me.id
                   ? t("pending")
                   : t("messageRequest")}
-            </a>
+            </Link>
           ) : (
             p.canRequest && (
               <button

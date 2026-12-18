@@ -46,6 +46,7 @@ export const changeEntry: Action<"edit" | "remove" | "share"> = async ({
   const table = sql.identifier(tables[item.kind]);
   requireValue(item.uid === uid);
   if (op === "edit") {
+    requireValue(item.kind !== "win" || input.body.length <= 300);
     await tx.execute(
       sql`update ${table} set body=${input.body} where id=${id}`,
     );

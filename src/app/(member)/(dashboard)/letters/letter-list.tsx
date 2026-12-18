@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Composer } from "@/components/composer/composer";
 import { Entries } from "@/components/entries/entries";
 import { useEntries } from "@/lib/hooks/use-community";
@@ -10,12 +11,12 @@ export function LetterList({ shared = false }: { shared?: boolean }) {
     <>
       <h1>{t("lettersTitle")}</h1>
       <div className="tabs row">
-        <a aria-current={!shared} href="/letters">
+        <Link aria-current={!shared} href="/letters">
           {t("myLetters")}
-        </a>
-        <a aria-current={shared} href="/letters/public">
+        </Link>
+        <Link aria-current={shared} href="/letters/public">
           {t("sharedLetters")}
-        </a>
+        </Link>
       </div>
       {!shared && <Composer op="letter" />}
       <Entries

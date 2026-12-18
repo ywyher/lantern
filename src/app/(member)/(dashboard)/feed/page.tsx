@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Composer } from "@/components/composer/composer";
 import { Entries } from "@/components/entries/entries";
 import { useEntries, useRooms } from "@/lib/hooks/use-community";
@@ -47,7 +48,18 @@ export default function FeedPage() {
         {tabs}
       </div>
       <Composer op="post" />
-      <Entries list={posts.slice(0, 2)} />
+      {posts.length === 0 && wins.length === 0 && tab === "Following" ? (
+        <section className="empty">
+          <p>{t("emptyFeed")}</p>
+          <Link className="chip" href="/spaces">
+            {t("spaces")}
+          </Link>
+        </section>
+      ) : (
+        (posts.length > 0 || !wins.length) && (
+          <Entries list={posts.slice(0, 2)} />
+        )
+      )}
       {wins.length > 0 && (
         <section className="wins stack">
           <h2>{t("smallWins")}</h2>
