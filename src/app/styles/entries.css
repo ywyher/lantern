@@ -172,16 +172,6 @@
   border-color: var(--line);
   height: auto;
 }
-.notice.line {
-  display: grid;
-  justify-content: stretch;
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.notice .muted {
-  font-weight: 400;
-  text-align: start;
-}
 article:target,
 article[data-highlight] {
   background: var(--tint);
@@ -194,4 +184,84 @@ article {
 }
 .actions a {
   min-height: 38px;
+}
+.notice.line {
+  display: grid;
+  justify-content: stretch;
+  text-align: start;
+  overflow-wrap: anywhere;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  padding: 16px 12px;
+  gap: 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  margin-bottom: 6px;
+}
+.notice.line[data-unread] {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.notice.line:hover {
+  background: var(--tint);
+}
+.notice-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--tint);
+  color: var(--sage);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.notice-body {
+  display: grid;
+  gap: 6px;
+  font-weight: 400;
+}
+.notice-body bdi {
+  font-weight: 700;
+}
+.notice-body .between {
+  gap: 3px 15px;
+}
+.notice-body small {
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+.notice-body .muted {
+  text-align: start;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.review-card {
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.review-card p,
+.review-card blockquote {
+  margin: 6px 0 18px;
+  white-space: pre-wrap;
+}
+.review-card blockquote {
+  border-inline-start: 3px solid var(--sage);
+  padding-inline-start: 12px;
+}
+.review-card small {
+  font-weight: 600;
+}
+.review-card .chip {
+  font-size: 0.86rem;
+}
+@media (max-width: 480px) {
+  .notice.line {
+    padding: 14px 8px;
+    gap: 9px;
+  }
+  .notice-icon {
+    width: 30px;
+    height: 30px;
+  }
 }

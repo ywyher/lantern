@@ -4,6 +4,7 @@ import {
   LockKeyhole,
   UsersRound,
 } from "lucide-react";
+import Link from "next/link";
 import { Illustration } from "@/components/illustration";
 import { translations } from "@/lib/session";
 export default async function LandingPage() {
@@ -40,11 +41,11 @@ export default async function LandingPage() {
           </li>
         </ul>
         <div className="row ctas">
-          <a className="primary" href="/join">
+          <Link className="primary" href="/join">
             {join}
             <ArrowRight />
-          </a>
-          <a href="/login">{login}</a>
+          </Link>
+          <Link href="/login">{login}</Link>
         </div>
       </div>
       <Illustration />

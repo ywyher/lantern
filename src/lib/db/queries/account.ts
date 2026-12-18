@@ -15,7 +15,7 @@ export async function account(me: Viewer) {
     await db.execute<Notice>(
       sql`with content as (select * from ${visible(v)})
  select n.id,n.kind,n.seen,n.created,u.name,n.room,
- left(c.body,120) preview,c.id target,coalesce(root.kind,c.kind) as section,
+ left(c.body,120) preview,c.kind as "entryKind",c.id target,coalesce(root.kind,c.kind) as section,
  coalesce(root.id,c.id) as thread,r.kind reaction
  from notices n
  left join "user" u on u.id=n.actor
@@ -24,7 +24,7 @@ export async function account(me: Viewer) {
  left join reactions r on n.kind='New reaction' and r.uid=n.actor and r.target=n.target
  left join conversations m on m.id=n.room and ${v} in (m.sender,m.recipient) and not m.closed
  where n.uid=${v} and (n.actor is null or allowed(${v},n.actor))
- and (n.target is null or c.id is not null)
+ and (n.target is null or (c.id is not null and coalesce(root.shared,c.shared)))
  and (n.room is null or m.id is not null)
  and (n.kind<>'New reaction' or n.target is null or r.kind is not null)
  order by n.created desc limit 50`,

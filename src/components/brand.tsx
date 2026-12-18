@@ -1,11 +1,13 @@
 "use client";
 import { Languages, Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { translate } from "@/lib/locale";
 export function Brand({ ar }: { ar: boolean }) {
   const t = translate(ar);
   return (
-    <a href="/" className="brand">
+    <Link href="/" className="brand">
       <svg
         width="33"
         height="40"
@@ -25,11 +27,12 @@ export function Brand({ ar }: { ar: boolean }) {
         />
       </svg>
       {t("brand")}
-    </a>
+    </Link>
   );
 }
 export function Tools({ ar }: { ar: boolean }) {
   const t = translate(ar);
+  const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   return (
     <div className="row tools">
@@ -38,7 +41,7 @@ export function Tools({ ar }: { ar: boolean }) {
         onClick={() => {
           // biome-ignore lint/suspicious/noDocumentCookie: SameSite language preference supports older browsers.
           document.cookie = `lang=${ar ? "en" : "ar"}; Path=/; Max-Age=31536000; SameSite=Lax`;
-          location.reload();
+          router.refresh();
         }}
       >
         <Languages size={18} />
@@ -59,7 +62,7 @@ export function Note({ ar }: { ar: boolean }) {
   const t = translate(ar);
   return (
     <small>
-      {t("peerNote")} <a href="/support">{t("getSupport")}</a>
+      {t("peerNote")} <Link href="/support">{t("getSupport")}</Link>
     </small>
   );
 }

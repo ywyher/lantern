@@ -9,6 +9,7 @@ import {
   Sunrise,
   Utensils,
 } from "lucide-react";
+import Link from "next/link";
 import { Follow } from "@/components/follow";
 import { slug, spaces } from "@/lib/community";
 import { useApp } from "@/lib/providers/member-provider";
@@ -33,10 +34,10 @@ export default function SpacesPage() {
         const Icon = icons[i];
         return (
           <div key={s} className="between line">
-            <a href={`/spaces/${slug(s)}`}>
+            <Link href={`/spaces/${slug(s)}`}>
               <Icon />
               {t.label(s)}
-            </a>
+            </Link>
             <Follow space={slug(s)} />
           </div>
         );

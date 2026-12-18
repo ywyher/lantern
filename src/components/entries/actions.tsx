@@ -45,6 +45,7 @@ export function EntryActions({
             className="chip"
             key={body}
             type="button"
+            aria-label={`${t(i ? "hugReaction" : "heartReaction")} · ${i ? c.hugs : c.hearts}`}
             aria-pressed={c.mine === body}
             onClick={() => act({ op: "react", id, body })}
           >
@@ -57,7 +58,7 @@ export function EntryActions({
           {t("comments")} {count}
         </Link>
       )}
-      {c.shared && c.kind === "win" && (
+      {!discussion && c.shared && c.kind === "win" && (
         <button type="button" onClick={onToggle}>
           <MessageCircle size={16} />
           {t("comments")} {count}

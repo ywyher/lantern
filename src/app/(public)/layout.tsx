@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { Brand, Tools } from "@/components/brand";
 import { language, translations } from "@/lib/session";
 export default async function PublicLayout({
@@ -20,13 +21,18 @@ export default async function PublicLayout({
       </header>
       {children}
       <footer>
-        <a href="/learn">{learn}</a>
-        <a href="/support">{help}</a>
-        <a href={url || "/learn"} target="_blank" rel="noreferrer">
+        <Link href="/learn">{learn}</Link>
+        <Link href="/support">{help}</Link>
+        <Link
+          prefetch={false}
+          href={url || "/learn"}
+          target="_blank"
+          rel="noreferrer"
+        >
           {t("aboutProject")}
           <ArrowUpRight size={15} />
-        </a>
-        <a href="/rules">{rules}</a>
+        </Link>
+        <Link href="/rules">{rules}</Link>
       </footer>
     </div>
   );

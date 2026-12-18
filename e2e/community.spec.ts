@@ -200,7 +200,23 @@ test("profile requests, discussion links, notification privacy and controls", as
     await action(b, { op: "accept", id: room });
     await action(a, { op: "dm", id: room, body: "hello" });
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/wins");
+    const documentStart = await page.evaluate(() => performance.timeOrigin);
+    await page.locator(".bottom button").click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.locator(".bottom button").click();
+    await page
+      .getByRole("dialog")
+      .getByRole("link", { name: "Small wins" })
+      .click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator("main.column")).toHaveCSS(
+      "animation-name",
+      "page-rise",
+    );
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(
+      documentStart,
+    );
     await page.locator(".date-picker").click();
     await page.getByRole("button", { name: "Today", exact: true }).click();
     await expect(page.locator(".date-picker strong")).toBeVisible();
@@ -236,6 +252,16 @@ test("profile requests, discussion links, notification privacy and controls", as
     await card.getByRole("link", { name: "Comments 2" }).click();
     await expect(page).toHaveURL(`${origin}/posts/${post.id}`);
     await expect(page.getByText(`Reply ${name}`)).toBeVisible();
+    const draft = page.locator("form.comment textarea");
+    await draft.fill("Keep this draft");
+    await page
+      .locator("article.comment")
+      .first()
+      .getByRole("button", { name: "Reply", exact: true })
+      .click();
+    await expect(draft).toHaveValue("Keep this draft");
+    await page.getByRole("button", { name: /@.*Cancel/ }).click();
+    await expect(draft).toHaveValue("Keep this draft");
     await page.goBack();
     await expect(card).toBeInViewport();
     await page.goto("/notifications");
@@ -253,6 +279,23 @@ test("profile requests, discussion links, notification privacy and controls", as
       .click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
+    await action(a, { op: "win", shared: true, body: name });
+    const [win] = await entries(a, "wins");
+    await action(b, { op: "comment", id: win.id, body: `Win ${name}` });
+    await page.goto("/notifications");
+    await page
+      .locator(".notice")
+      .filter({ hasText: `Win ${name}` })
+      .click();
+    await page.waitForURL(`**/wins/${win.id}#*`);
+    await expect(page.locator("article[data-highlight]")).toContainText(
+      `Win ${name}`,
+    );
+    await action(a, { op: "share", id: win.id, shared: false });
+    expect(await entries(b, "sharedWin", win.id)).toHaveLength(0);
+    expect((await read(a)).notifications.some((n) => n.thread === win.id)).toBe(
+      false,
+    );
     await action(a, { op: "block", id });
     expect((await read(a)).notifications).toHaveLength(0);
     await action(a, request, 400);

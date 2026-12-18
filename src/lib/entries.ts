@@ -3,6 +3,7 @@ export const entryFilter = z.object({
   scope: z.enum([
     "feed",
     "post",
+    "sharedWin",
     "space",
     "chat",
     "comments",

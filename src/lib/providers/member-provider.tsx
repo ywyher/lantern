@@ -1,5 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { createContext, useContext } from "react";
 import { toast } from "sonner";
 import { submitCommand } from "@/lib/actions/community";
@@ -42,6 +43,8 @@ export function MemberProvider({
         client.clear();
         return;
       }
+      if (["block", "remove", "moderate", "share", "suspend"].includes(cmd.op))
+        client.removeQueries({ queryKey: queries._def, type: "inactive" });
       await client.invalidateQueries({ queryKey: queries._def });
     },
   });
@@ -58,7 +61,7 @@ export function MemberProvider({
     return (
       <main className="narrow">
         <p>{t("loadError")}</p>
-        <a href="/login">{t("retry")}</a>
+        <Link href="/login">{t("retry")}</Link>
       </main>
     );
   if (!data)

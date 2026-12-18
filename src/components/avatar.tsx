@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useDirectory } from "@/lib/hooks/use-community";
 import { useApp } from "@/lib/providers/member-provider";
 import { mediaUrl } from "@/lib/utils/media";
@@ -60,10 +61,10 @@ export function By({ id }: { id: string | null }) {
   const { people } = useDirectory();
   const p = people.find((p) => p.id === id);
   return p ? (
-    <a href={`/user/${encodeURIComponent(p.name)}`}>
+    <Link prefetch={false} href={`/user/${encodeURIComponent(p.name)}`}>
       <Avatar n={p.data.avatar} image={p.image} />
       <bdi>{p.name}</bdi>
-    </a>
+    </Link>
   ) : (
     <strong>{t("anonymous")}</strong>
   );

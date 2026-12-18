@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { Follow } from "@/components/follow";
 import { ProfileFields } from "@/components/profile/profile-fields";
@@ -53,9 +54,9 @@ export default function OnboardingPage() {
               <Follow space={slug(s)} />
             </div>
           ))}
-          <a className="primary" href="/feed">
+          <Link className="primary" href="/feed">
             {t("finish")}
-          </a>
+          </Link>
         </>
       ) : (
         <div className="between">

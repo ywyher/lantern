@@ -1,5 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -37,7 +38,7 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
     }
   });
   return (
-    <form className="stack" onSubmit={submit}>
+    <form noValidate className="stack" onSubmit={submit}>
       <h1>
         {sign
           ? join
@@ -50,13 +51,34 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
       {sign && (
         <Label>
           {t("usernameHint")}
-          <Input autoComplete="username" {...register("name")} />
+          <Input
+            autoComplete="username"
+            aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? "name-error" : undefined}
+            {...register("name")}
+          />
+          {errors.name && (
+            <small className="danger" id="name-error">
+              {t("invalidName")}
+            </small>
+          )}
         </Label>
       )}
       {!reset && (
         <Label>
           {t("emailHint")}
-          <Input type="email" autoComplete="email" {...register("email")} />
+          <Input
+            type="email"
+            autoComplete="email"
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            {...register("email")}
+          />
+          {errors.email && (
+            <small className="danger" id="email-error">
+              {t("invalidEmail")}
+            </small>
+          )}
         </Label>
       )}
       {!forgot && (
@@ -65,8 +87,15 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
           <Input
             type="password"
             autoComplete={sign || reset ? "new-password" : "current-password"}
+            aria-invalid={!!errors.password}
+            aria-describedby={errors.password ? "password-error" : undefined}
             {...register("password")}
           />
+          {errors.password && (
+            <small className="danger" id="password-error">
+              {t("invalidPassword")}
+            </small>
+          )}
         </Label>
       )}
       <Button className="primary" disabled={isSubmitting} type="submit">
@@ -78,14 +107,12 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
               ? t("savePassword")
               : login}
       </Button>
-      <div role="status">
-        {Object.keys(errors).length ? t("invalidFields") : message}
-      </div>
+      <div role="status">{Object.keys(errors).length ? "" : message}</div>
       <div className="between">
-        <a href={mode === "login" ? "/join" : "/login"}>
+        <Link href={mode === "login" ? "/join" : "/login"}>
           {mode === "login" ? join : login}
-        </a>
-        {mode === "login" && <a href="/forgot">{t("forgotPassword")}</a>}
+        </Link>
+        {mode === "login" && <Link href="/forgot">{t("forgotPassword")}</Link>}
       </div>
     </form>
   );

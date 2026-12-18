@@ -4,13 +4,19 @@ import Link from "next/link";
 import { EntryCard } from "@/components/entries/entries";
 import { useEntries } from "@/lib/hooks/use-community";
 import { useApp } from "@/lib/providers/member-provider";
-export function Discussion({ id }: { id: string }) {
+export function Discussion({
+  id,
+  scope,
+}: {
+  id: string;
+  scope: "post" | "sharedWin";
+}) {
   const { t } = useApp();
-  const [post] = useEntries("post", id);
+  const [post] = useEntries(scope, id);
   return (
     <>
       <div className="between">
-        <h1>{t("discussion")}</h1>
+        <h1>{t(scope === "post" ? "discussion" : "smallWins")}</h1>
         <Link href="/feed">
           <ArrowLeft className="rtl:rotate-180" size={18} />
           {t("feed")}
@@ -19,7 +25,7 @@ export function Discussion({ id }: { id: string }) {
       {post ? (
         <EntryCard key={id} item={post} discussion />
       ) : (
-        <p>{t("postUnavailable")}</p>
+        <p>{t("unavailableItem")}</p>
       )}
     </>
   );
