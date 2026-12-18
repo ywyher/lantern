@@ -48,7 +48,7 @@ export async function GET(req: Request) {
     key &&
     (
       await db.execute(
-        sql`select from ${visible(u.id)} c join (select source,post_id id from post_images union all select source,comment_id from comment_attachments where type='image') a on a.id=c.id where source=${key}`,
+        sql`select from ${visible(u.id)} c join (select source,post_id id from post_images union all select source,comment_id from comment_attachments where type='image') a on a.id=c.id where source=${key} union all select from profile_media where source=${key} and allowed(${u.id},uid)`,
       )
     ).rowCount
   ) {

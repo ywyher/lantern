@@ -1,22 +1,32 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import sharp from "sharp";
-import type { Command } from "../src/lib/community";
-import type { State } from "../src/types/community";
+import { endpoints } from "../src/lib/actions/community";
+import type { Command } from "../src/lib/commands";
+import type { Account, Directory, Entry, Room } from "../src/types/community";
 
 const origin = process.env.APP_URL || "http://localhost:3000";
 const headers = { origin };
 async function action(ctx: APIRequestContext, data: Command, status = 200) {
-  const r = await ctx.post("/api/community", { headers, data });
+  const r = await ctx.post(endpoints[data.op], { headers, data });
   expect(r.status(), data.op).toBe(status);
 }
-async function read(ctx: APIRequestContext): Promise<State> {
-  return (await ctx.get("/api/community")).json();
+async function read<T = Account>(
+  ctx: APIRequestContext,
+  path = "/api/account",
+): Promise<T> {
+  const result = await ctx.get(path);
+  expect(result.status(), path).toBe(200);
+  return result.json();
 }
+const entries = (ctx: APIRequestContext, scope: string, target = "") =>
+  read<Entry[]>(ctx, `/api/entries?scope=${scope}&target=${target}`);
+const rooms = (ctx: APIRequestContext) =>
+  read<Room[]>(ctx, "/api/conversations");
 test("two members, privacy and deletion", async ({ page, browser }) => {
   const other = await browser.newContext({ baseURL: origin });
   const a = page.request,
     b = other.request;
-  expect((await a.get("/api/community")).status()).toBe(401);
+  expect((await a.get("/api/account")).status()).toBe(401);
   const random = crypto.randomUUID().slice(0, 8);
   for (const [i, ctx] of [a, b].entries()) {
     const name = `Test${random}${i}`;
@@ -51,28 +61,45 @@ test("two members, privacy and deletion", async ({ page, browser }) => {
     for (const ctx of [a, b]) await action(ctx, { op: "profile", profile });
     const me = (await read(a)).me.id;
     expect(
-      (await read(b)).people.find((p) => p.id === me)?.data.type,
+      (await read<Directory>(b, "/api/directory")).people.find(
+        (p) => p.id === me,
+      )?.data.type,
     ).toBeUndefined();
     await action(a, { op: "win", body: `win${random}` });
     await action(a, {
       op: "letter",
       body: `letter${random}`,
       anon: true,
-      flag: true,
+      shared: true,
     });
-    const win = (await read(a)).items.find(
+    const win = (await entries(a, "wins")).find(
       (i) => i.body === `win${random}`,
     )?.id;
-    expect((await read(b)).items.some((i) => i.id === win)).toBe(false);
+    if (!win) throw Error("Missing private win");
+    expect((await entries(b, "feed")).some((i) => i.id === win)).toBe(false);
     expect(
-      (await read(b)).items.find((i) => i.body === `letter${random}`)?.uid,
+      (await entries(b, "sharedLetters")).find(
+        (i) => i.body === `letter${random}`,
+      )?.uid,
     ).toBeNull();
-    await action(b, { op: "share", id: win, flag: true }, 400);
-    await action(a, { op: "share", id: win, flag: true });
+    await action(b, { op: "share", id: win, shared: true }, 400);
+    await action(a, { op: "share", id: win, shared: true });
     await action(b, { op: "comment", id: win, body: `reply${random}` });
-    await action(a, { op: "share", id: win, flag: false });
+    expect(await entries(b, "comments", win)).toHaveLength(1);
+    await action(a, { op: "share", id: win, shared: false });
+    expect(await entries(b, "comments", win)).toHaveLength(0);
+    expect((await b.get("/api/reports")).status()).toBe(403);
     expect(
-      (await read(b)).items.some((i) => i.root === win || i.id === win),
+      (
+        await b.post("/api/account", {
+          headers,
+          data: { op: "post", body: "wrong endpoint" },
+        })
+      ).status(),
+    ).toBe(400);
+    expect(await read(b)).not.toHaveProperty("items");
+    expect(
+      (await entries(b, "feed")).some((i) => i.root === win || i.id === win),
     ).toBe(false);
     const upload = await a.post("/api/s3/presigned-url", {
       headers: { ...headers, "content-type": "image/png" },
@@ -91,22 +118,22 @@ test("two members, privacy and deletion", async ({ page, browser }) => {
     expect(file.status()).toBe(200);
     expect((await sharp(await file.body()).metadata()).exif).toBeUndefined();
     await action(b, { op: "request", id: me });
-    const room = (await read(a)).rooms[0].id;
+    const room = (await rooms(a))[0].id;
     await action(b, { op: "dm", id: room, body: "early" }, 400);
     await action(a, { op: "accept", id: room });
     await action(b, { op: "dm", id: room, body: "hello" });
     await action(b, { op: "friend", id: room });
     await action(a, { op: "friend", id: room });
-    expect((await read(b)).rooms[0].friends).toBe(true);
+    expect((await rooms(b))[0].friends).toBe(true);
     await action(b, { op: "block", id: me });
-    expect((await read(a)).rooms.length).toBe(0);
+    expect((await rooms(a)).length).toBe(0);
     expect((await b.get(url)).status()).toBe(404);
     await action(a, { op: "dm", id: room, body: "late" }, 400);
     await action(a, { op: "erase" });
-    expect((await a.get("/api/community")).status()).toBe(401);
+    expect((await a.get("/api/account")).status()).toBe(401);
   } finally {
     for (const ctx of [a, b])
-      await ctx.post("/api/community", { headers, data: { op: "erase" } });
+      await ctx.post("/api/account", { headers, data: { op: "erase" } });
     await other.close();
   }
 });
@@ -138,9 +165,7 @@ test("Arabic mobile signup, space chat and account export", async ({
     await page.locator("textarea").fill(`مرحبا ${name}`);
     await page.getByRole("button", { name: "إرسال" }).click();
     await expect(page.getByText(`مرحبا ${name}`)).toBeVisible();
-    const data = await (
-      await page.request.get("/api/community?export=1")
-    ).json();
+    const data = await (await page.request.get("/api/account/export")).json();
     expect(data.name).toBe(name);
     expect(data.space_messages.length).toBe(1);
   } finally {

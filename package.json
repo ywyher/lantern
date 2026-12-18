@@ -19,6 +19,7 @@
     "seed": "bun ./src/lib/db/seed.ts",
     "studio": "bunx drizzle-kit studio",
     "demo": "bun src/lib/db/demo.ts",
+    "seed:demo": "bun run demo",
     "test": "bun test tests",
     "e2e": "playwright test e2e",
     "check": "tsc --noEmit"
