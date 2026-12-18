@@ -13,6 +13,7 @@ export async function GET(req: Request) {
     "space_messages",
     "reactions",
     "profiles",
+    "profile_media",
     "space_follows",
     "reports",
     "notices",

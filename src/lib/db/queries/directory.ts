@@ -7,6 +7,8 @@ export async function directory(v: string) {
   const people = (
     await db.execute<Omit<Person, "data"> & { data: Profile }>(
       sql`select u.id,u.name,
+ (select source from profile_media where uid=u.id and field='image') as image,
+ (select source from profile_media where uid=u.id and field='banner') as banner,
  case when p.uid is null or u.id=${v} then p.data
  else jsonb_build_object('avatar',p.data->'avatar','bio',p.data->'bio','visible',p.data->'visible','matching',p.data->'matching')
  || coalesce((select jsonb_object_agg(k,val) from jsonb_each(p.data) as fields(k,val) where (p.data->'visible') ? k),'{}'::jsonb) end as data,

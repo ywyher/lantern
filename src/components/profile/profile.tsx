@@ -1,10 +1,10 @@
 "use client";
-import { Avatar } from "@/components/avatar";
 import { Block } from "@/components/block";
 import { Entries } from "@/components/entries/entries";
 import { slug, spaces } from "@/lib/community";
 import { useDirectory, useEntries } from "@/lib/hooks/use-community";
 import { useApp } from "@/lib/providers/member-provider";
+import { ProfileImages } from "./profile-images";
 export function Profile({ username }: { username?: string }) {
   const { t, me } = useApp();
   const { people } = useDirectory();
@@ -16,10 +16,8 @@ export function Profile({ username }: { username?: string }) {
   const d = p.data;
   return (
     <>
-      <div className="row">
-        <Avatar n={d.avatar} />
-        <h1>{p.name}</h1>
-      </div>
+      <ProfileImages person={p} editable={p.id === me.id} />
+      <h1>{p.name}</h1>
       <p dir="auto">{d.bio}</p>
       {(["role", "type", "stage", "interests", "intents"] as const).map((k) =>
         d[k]?.length ? (

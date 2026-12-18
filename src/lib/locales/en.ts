@@ -1,4 +1,22 @@
 export const en = {
+  uploadPhoto: "Change profile picture",
+  uploadBanner: "Change banner",
+  uploading: "Uploading…",
+  removePhoto: "Remove profile picture",
+  removeBanner: "Remove banner",
+  fallbackAvatar: "Choose an avatar to use when you have no profile picture.",
+  photoPrivacy:
+    "Other members will see this image. Avoid details that could identify you.",
+  cropSave: "Crop and save",
+  rotateCounterclockwise: "Rotate counterclockwise",
+  rotateClockwise: "Rotate clockwise",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  moveLeft: "Move left",
+  moveRight: "Move right",
+  moveUp: "Move up",
+  moveDown: "Move down",
+
   aboutProject: "About this project",
   accept: "Accept",
   acceptFriendship: "Accept friendship",

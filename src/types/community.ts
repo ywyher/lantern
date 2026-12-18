@@ -1,5 +1,7 @@
 import type { Profile } from "@/lib/community";
 export type Person = {
+  image: string | null;
+  banner: string | null;
   id: string;
   name: string;
   data: Partial<Profile>;

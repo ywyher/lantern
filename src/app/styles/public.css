@@ -101,9 +101,9 @@ em {
 [dir="rtl"] .ctas svg {
   transform: scaleX(-1);
 }
-.ctas a:last-child,
+small a,
 .public .narrow a,
-small a {
+.ctas a:last-child {
   text-decoration: underline;
   text-underline-offset: 5px;
 }

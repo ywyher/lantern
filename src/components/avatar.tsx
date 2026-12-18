@@ -1,7 +1,26 @@
 "use client";
+import Image from "next/image";
 import { useDirectory } from "@/lib/hooks/use-community";
 import { useApp } from "@/lib/providers/member-provider";
-export function Avatar({ n = 0 }: { n?: number }) {
+import { mediaUrl } from "@/lib/utils/media";
+export function Avatar({
+  n = 0,
+  image,
+}: {
+  n?: number;
+  image?: string | null;
+}) {
+  if (image)
+    return (
+      <Image
+        unoptimized
+        className="avatar photo"
+        src={mediaUrl(image)}
+        alt=""
+        width={41}
+        height={41}
+      />
+    );
   return (
     <svg
       width="41"
@@ -42,7 +61,7 @@ export function By({ id }: { id: string | null }) {
   const p = people.find((p) => p.id === id);
   return p ? (
     <a href={`/user/${encodeURIComponent(p.name)}`}>
-      <Avatar n={p.data.avatar} />
+      <Avatar n={p.data.avatar} image={p.image} />
       <bdi>{p.name}</bdi>
     </a>
   ) : (

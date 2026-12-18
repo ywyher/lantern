@@ -1,4 +1,4 @@
-import { integer, pgEnum, pgTable, text } from "drizzle-orm/pg-core";
+import { integer, pgEnum, pgTable, text, unique } from "drizzle-orm/pg-core";
 
 import { owner, time } from "./columns";
 import { comments, posts } from "./entries";
@@ -31,3 +31,13 @@ export const uploads = pgTable("uploads", {
   created: time(),
 });
 export const garbage = pgTable("garbage", { key: text().primaryKey() });
+export const profileField = pgEnum("profile_field", ["image", "banner"]);
+export const profileMedia = pgTable(
+  "profile_media",
+  {
+    uid: owner(),
+    field: profileField().notNull(),
+    source: text().primaryKey(),
+  },
+  (t) => [unique().on(t.uid, t.field)],
+);

@@ -2,6 +2,7 @@
 import { toast } from "sonner";
 import { Avatar } from "@/components/avatar";
 import { ProfileFields } from "@/components/profile/profile-fields";
+import { MyImages } from "@/components/profile/profile-images";
 import { fields } from "@/lib/community";
 import { usePreferences } from "@/lib/hooks/use-preferences";
 import { useApp } from "@/lib/providers/member-provider";
@@ -18,6 +19,8 @@ export default function SettingsPage() {
     <>
       <h1>{t("settings")}</h1>
       <h2>{me.name}</h2>
+      <MyImages />
+      <small>{t("fallbackAvatar")}</small>
       <div className="row">
         {[0, 1, 2, 3, 4, 5].map((n) => (
           <button

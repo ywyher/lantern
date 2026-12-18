@@ -38,7 +38,8 @@ export function write(handlers: { [Op in Command["op"]]?: Action<Op> }) {
         return new Response(null, { status: 400 });
       throw error;
     }
-    if (["remove", "erase", "moderate"].includes(input.op)) await collect();
+    if (["remove", "erase", "moderate", "profileMedia"].includes(input.op))
+      await collect();
     return Response.json({ ok: true });
   };
 }

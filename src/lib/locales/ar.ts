@@ -1,5 +1,23 @@
 import type { en } from "./en";
 export const ar = {
+  uploadPhoto: "تغيير صورة الملف الشخصي",
+  uploadBanner: "تغيير الغلاف",
+  uploading: "جارٍ الرفع…",
+  removePhoto: "إزالة صورة الملف الشخصي",
+  removeBanner: "إزالة الغلاف",
+  fallbackAvatar: "اختر رمزًا يظهر عند عدم وجود صورة شخصية.",
+  photoPrivacy:
+    "سيرى الأعضاء الآخرون هذه الصورة. تجنّب التفاصيل التي قد تكشف هويتك.",
+  cropSave: "قص وحفظ",
+  rotateCounterclockwise: "تدوير لليسار",
+  rotateClockwise: "تدوير لليمين",
+  zoomIn: "تكبير",
+  zoomOut: "تصغير",
+  moveLeft: "تحريك لليسار",
+  moveRight: "تحريك لليمين",
+  moveUp: "تحريك لأعلى",
+  moveDown: "تحريك لأسفل",
+
   aboutProject: "عن المشروع",
   accept: "قبول",
   acceptFriendship: "قبول الصداقة",

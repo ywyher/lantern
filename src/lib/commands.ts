@@ -7,6 +7,8 @@ export const gifSchema = z.object({
 });
 
 export type Gif = z.infer<typeof gifSchema>;
+export const profileField = z.enum(["image", "banner"]);
+export type ProfileField = z.infer<typeof profileField>;
 const id = z.string().min(1).max(100);
 const body = z.string().trim().min(1).max(8000);
 const message = body.max(2000);
@@ -19,6 +21,13 @@ const shared = z.boolean().default(false);
 const space = z.string().min(1).max(50);
 const target = <T extends string>(op: T) => z.object({ op: z.literal(op), id });
 export const command = z.discriminatedUnion("op", [
+  z
+    .object({
+      op: z.literal("profileMedia"),
+      field: profileField,
+      key: z.uuid().nullable(),
+    })
+    .strict(),
   z.object({
     op: z.literal("profile"),
     profile: profileSchema,

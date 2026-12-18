@@ -1,6 +1,7 @@
 import ky from "ky";
 import type { Command } from "@/lib/commands";
 export const endpoints = {
+  profileMedia: "/api/account",
   erase: "/api/account",
   profile: "/api/account",
   read: "/api/account",
