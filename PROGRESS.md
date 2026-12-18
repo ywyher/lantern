@@ -9,6 +9,9 @@
 - [x] Production build, TypeScript, Biome, Husky and unit checks
 - [x] Chrome two-member privacy test and Arabic mobile flow
 - [x] Route screenshots at 375 and 1280 in both languages and themes, with overflow recheck
+- [x] File-based routes, typed translation catalogs, feature APIs and split schemas
+- [x] Profile photo and banner cropping, replacement, removal and blocked access in Chrome
+- [x] Verify the demo seed twice against a fresh PostgreSQL database
 - [ ] Verify live R2, Klipy and Resend with external credentials
 - [ ] Replace placeholder support entries and project link before public use
 

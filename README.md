@@ -16,13 +16,16 @@ Open http://localhost:3000. The dev command migrates the database, seeds the eig
 
 ## Try the demo
 
-Run `bun run demo` once against a fresh local development database after migrations. Five fictional members share the password `Lantern-demo-42`. Sign in with `demo0@example.test` for the admin view or `demo1@example.test` for a regular member. Never load these accounts on a shared deployment.
+With local PostgreSQL running, use `bun run seed:demo` (alias `bun run demo`). This applies migrations and adds eight spaces, ten fictional members, 17 posts, 32 threaded comments, 32 reactions and 32 chat messages on a fresh database. There are also direct messages, a connection request, private and shared writing, notifications and a moderation example. You can rerun it without duplicating the fixtures. Standard startup seeds only the spaces.
+
+Demo emails range from `demo0@example.test` to `demo9@example.test`. All ten members share the password `Lantern-demo-42`. Sign in with `demo0@example.test` for the admin view or `demo1@example.test` for a regular member. Never load these accounts on a shared deployment.
 
 1. Switch language in the header. On a phone, open More for the journal, letters, settings and notifications.
 2. Post in Music, attach an image and reply to a comment. Switch between posts and chat.
 3. Add a private win. Share it, check the feed from another browser profile, then make it private again.
 4. Open Someone like me. Demo accounts share Art. For a new account, show interests and enable matching in Settings. The recipient accepts the invitation under Messages.
-5. Report a post as a regular member and review it under Moderation as the demo admin.
+5. On Profile or Settings, select the camera to change your picture or banner. You can crop, rotate, zoom or remove either image. All unblocked members can see the result.
+6. Report a post as a regular member and review it under Moderation as the demo admin.
 
 ## Optional integrations
 
@@ -43,4 +46,22 @@ bun run build
 
 For browser tests, start the dev server against a disposable database with email delivery disabled. Run `bunx playwright install chromium` then `bun run e2e`, or use `CHROME_CHANNEL=chrome bun run e2e` with Chrome installed. Tests create and delete fictional accounts. The Husky pre-commit hook runs Biome in a Git checkout.
 
-Use `bun run generate` and `bun run migrate` for schema changes. Preserve the SQL functions and triggers in migration 0001. Schema push alone does not install them.
+Use `bun run generate` and `bun run migrate` for schema changes. Preserve the SQL functions and triggers in migrations 0001 and 0002. Schema push alone does not install them.
+
+## Where to make changes
+
+| Change | Start here |
+| --- | --- |
+| A page or URL | `src/app/(public)` or `src/app/(member)`. Parenthesized folders group layouts without changing URLs. |
+| Member or admin access | `src/lib/session.ts`, member layouts and `src/app/(member)/(dashboard)/admin/page.tsx`. API access is checked separately. |
+| Copy or translations | `src/lib/locales/en.ts` and `ar.ts` share typed message keys. `labels.ts` maps existing database values to keys. |
+| A form or editor | `src/components/auth`, `composer` or `profile`. Route-specific components stay next to their page. |
+| A read request | `src/lib/hooks/use-community.ts` → `src/lib/queries/community.ts` → `src/app/api` → `src/lib/db/queries`. |
+| A write request | `src/lib/commands.ts` validates the payload. `src/lib/actions/community.ts` chooses the endpoint. Each route registers handlers in `src/lib/db/actions`. |
+| Image storage | `src/lib/hooks/use-profile-files.ts`, `src/app/api/s3/presigned-url`, `src/lib/db/actions/profile-media.ts` and migration 0002. |
+| Styles | `src/app/styles` contains the theme, public pages, dashboard, entries and profile styles. |
+| Demo content | `src/lib/db/demo/fixtures.ts` and `src/lib/db/demo.ts`. |
+
+For example, the wins screen lives in `src/app/(member)/(dashboard)/wins/page.tsx`. Its intro uses `winsIntro`. The `wins` filter in `src/lib/db/queries/entries.ts` restricts the journal to its owner. The feed separately includes only shared wins.
+
+The old internal `/api/community` endpoint has been replaced by `/api/account`, `/api/account/export`, `/api/directory`, `/api/conversations`, `/api/entries` and `/api/reports`. Update any custom clients together with the app. Run `bun run migrate` before serving an existing installation.
