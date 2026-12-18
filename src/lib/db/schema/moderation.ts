@@ -14,6 +14,9 @@ export const notices = pgTable(
   {
     id: id(),
     uid: owner(),
+    actor: text().references(() => user.id, { onDelete: "cascade" }),
+    target: text(),
+    room: text(),
     kind: text().notNull(),
     seen: boolean().default(false).notNull(),
     created: time(),

@@ -1,6 +1,9 @@
 "use client";
 import ky from "ky";
 import { toast } from "sonner";
+import { ConfirmButton } from "@/components/confirm-button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useApp } from "@/lib/providers/member-provider";
 export function AccountSettings() {
   const { act, t } = useApp();
@@ -26,14 +29,14 @@ export function AccountSettings() {
           }
         }}
       >
-        <label>
+        <Label>
           {t("currentPassword")}
-          <input required name="currentPassword" type="password" />
-        </label>
-        <label>
+          <Input required name="currentPassword" type="password" />
+        </Label>
+        <Label>
           {t("newPassword")}
-          <input name="newPassword" type="password" required minLength={8} />
-        </label>
+          <Input name="newPassword" type="password" required minLength={8} />
+        </Label>
         <button type="submit" className="chip">
           {t("changePassword")}
         </button>
@@ -41,16 +44,14 @@ export function AccountSettings() {
       <a href="/api/account/export" download>
         {t("exportData")}
       </a>
-      <button
+      <ConfirmButton
+        label={t("eraseAccount")}
+        question={t("eraseConfirm")}
         className="danger"
-        type="button"
-        onClick={async () => {
-          if (confirm(t("eraseConfirm")) && (await act({ op: "erase" })))
-            location.replace("/");
+        onAccept={async () => {
+          if (await act({ op: "erase" })) location.replace("/");
         }}
-      >
-        {t("eraseAccount")}
-      </button>
+      />
     </>
   );
 }

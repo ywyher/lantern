@@ -46,6 +46,7 @@ export const profileSchema = z.object({
   interests: z.array(z.string().trim().min(1).max(40)).max(8).default([]),
   intents: z.array(z.enum(intents)).max(5).default([]),
   visible: z.array(z.enum(fields)).default([]),
+  messageRequests: z.boolean().default(false),
   matching: z.boolean().default(false),
   notify: z.boolean().default(true),
   avatar: z.number().int().min(0).max(5).default(0),

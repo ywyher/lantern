@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { endpoints } from "../src/lib/actions/community";
 import type { Command } from "../src/lib/commands";
 import type { Account, Directory, Entry, Room } from "../src/types/community";
+import { signUp } from "./signup";
 
 const origin = process.env.APP_URL || "http://localhost:3000";
 const headers = { origin };
@@ -30,15 +31,7 @@ test("two members, privacy and deletion", async ({ page, browser }) => {
   const random = crypto.randomUUID().slice(0, 8);
   for (const [i, ctx] of [a, b].entries()) {
     const name = `Test${random}${i}`;
-    const r = await ctx.post("/api/auth/sign-up/email", {
-      headers,
-      data: {
-        email: `${name}@example.test`,
-        name,
-        password: "Example-demo-123",
-      },
-    });
-    expect(r.status()).toBe(200);
+    await signUp(ctx, name);
   }
   try {
     await page.goto("/onboarding");
@@ -170,5 +163,184 @@ test("Arabic mobile signup, space chat and account export", async ({
     expect(data.space_messages.length).toBe(1);
   } finally {
     await action(page.request, { op: "erase" });
+  }
+});
+
+test("profile requests, discussion links, notification privacy and controls", async ({
+  page,
+  browser,
+}) => {
+  const other = await browser.newContext({ baseURL: origin });
+  const a = page.request,
+    b = other.request;
+  const name = `Ux${crypto.randomUUID().slice(0, 8)}`;
+  try {
+    for (const [i, ctx] of [a, b].entries()) {
+      const username = name + i;
+      await signUp(ctx, username);
+      await action(ctx, { op: "profile", profile: {} });
+    }
+    const id = (await read(b)).me.id;
+    const request = { op: "request", id, fromProfile: true } as const;
+    await action(a, request, 400);
+    const recipient = await other.newPage();
+    await recipient.goto("/settings");
+    const toggle = recipient.getByRole("switch", { name: /Allow message/ });
+    await expect(toggle).not.toBeChecked();
+    await toggle.click();
+    await recipient.getByRole("button", { name: "Save", exact: true }).click();
+    await expect
+      .poll(async () => (await read(b)).profile?.messageRequests)
+      .toBe(true);
+    await page.goto(`/user/${name}1`);
+    await page.getByRole("button", { name: "Request a chat" }).click();
+    await expect(page.getByText("Pending")).toBeVisible();
+    const room = (await rooms(b))[0].id;
+    await action(a, { op: "dm", id: room, body: "early" }, 400);
+    await action(b, { op: "accept", id: room });
+    await action(a, { op: "dm", id: room, body: "hello" });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/wins");
+    await page.locator(".date-picker").click();
+    await page.getByRole("button", { name: "Today", exact: true }).click();
+    await expect(page.locator(".date-picker strong")).toBeVisible();
+    await page.getByRole("checkbox").click();
+    await expect(page.getByRole("checkbox")).toBeChecked();
+    await page.goto("/feed");
+    await page.getByRole("combobox").click();
+    await page.getByRole("option", { name: "Music", exact: true }).click();
+    const buffer = await sharp({
+      create: { width: 80, height: 50, channels: 3, background: "red" },
+    })
+      .png()
+      .toBuffer();
+    await page
+      .locator(".post input[type=file]")
+      .setInputFiles({ name: "example.png", mimeType: "image/png", buffer });
+    await expect(page.locator(".attachment-preview")).toBeVisible();
+    await page.getByRole("button", { name: "Remove attachment" }).click();
+    await expect(page.locator(".attachment-preview")).toHaveCount(0);
+    await action(a, { op: "post", body: name });
+    const post = (await entries(a, "feed")).find((i) => i.body === name);
+    if (!post) throw Error("Missing post");
+    await action(b, { op: "comment", id: post.id, body: `Comment ${name}` });
+    const [comment] = await entries(a, "comments", post.id);
+    await action(a, {
+      op: "comment",
+      id: post.id,
+      parent: comment.id,
+      body: `Reply ${name}`,
+    });
+    await page.reload();
+    const card = page.locator("article").filter({ hasText: name });
+    await card.getByRole("link", { name: "Comments 2" }).click();
+    await expect(page).toHaveURL(`${origin}/posts/${post.id}`);
+    await expect(page.getByText(`Reply ${name}`)).toBeVisible();
+    await page.goBack();
+    await expect(card).toBeInViewport();
+    await page.goto("/notifications");
+    const notice = page
+      .locator(".notice")
+      .filter({ hasText: `Comment ${name}` });
+    await expect(notice).toContainText(`${name}1`);
+    await notice.click();
+    await expect(page.locator("article[data-highlight]")).toContainText(
+      `Comment ${name}`,
+    );
+    await page
+      .locator("article[data-highlight]")
+      .getByRole("button", { name: "Report" })
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await action(a, { op: "block", id });
+    expect((await read(a)).notifications).toHaveLength(0);
+    await action(a, request, 400);
+    expect(await entries(b, "post", post.id)).toHaveLength(0);
+  } finally {
+    for (const ctx of [a, b])
+      await ctx.post("/api/account", { headers, data: { op: "erase" } });
+    await other.close();
+  }
+});
+
+test("Arabic mobile GIF previews, selection and private loading", async ({
+  page,
+}) => {
+  const ctx = page.request;
+  const name = `Gif${crypto.randomUUID().slice(0, 8)}`;
+  const gif = {
+    url: "https://media.klipy.com/sample.gif",
+    width: 60,
+    height: 40,
+  };
+  const buffer = await sharp({
+    create: { width: 60, height: 40, channels: 3, background: "purple" },
+  })
+    .gif()
+    .toBuffer();
+  await signUp(ctx, name);
+  try {
+    await action(ctx, { op: "profile", profile: {} });
+    await page
+      .context()
+      .addCookies([{ name: "lang", value: "ar", url: origin }]);
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.setViewportSize({ width: 375, height: 812 });
+    let enabled = false,
+      searches = 0;
+    await page.route("**/api/account", async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        json: { ...(await response.json()), klipy: enabled },
+      });
+    });
+    await page.route("**/api/gifs?*", (route) => {
+      searches++;
+      return route.fulfill({
+        json: { data: [{ id: "1", title: "Purple", file: { hd: { gif } } }] },
+      });
+    });
+    await page.route(gif.url, (route) =>
+      route.fulfill({ contentType: "image/gif", body: buffer }),
+    );
+    await page.goto("/feed");
+    await expect(page.locator(".post textarea")).toBeVisible();
+    await expect(page.locator(".gif-toggle")).toHaveCount(0);
+    enabled = true;
+    await page.reload();
+    await expect(page.locator(".gif-toggle")).toBeVisible();
+    expect(searches).toBe(0);
+    for (const op of ["post", "comment"]) {
+      const form = page.locator(`form.${op}`);
+      await form.locator(".gif-toggle").click();
+      await form.getByAltText("Purple").click();
+      await expect(form.locator(".attachment-preview")).toBeVisible();
+      await form.locator("textarea").fill(name);
+      await form.locator("[type=submit]").click();
+      await expect(form.locator(".attachment-preview")).toHaveCount(0);
+      if (op === "post")
+        await page
+          .locator("article")
+          .filter({ hasText: name })
+          .getByRole("link", { name: /تعليقات/ })
+          .click();
+    }
+    await expect(page.getByText("تحميل صورة من Klipy")).toHaveCount(2);
+    await expect(page.locator("article img.media")).toHaveCount(0);
+    await page.getByText("تحميل صورة من Klipy").first().click();
+    await expect(page.locator("article img.media")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.goto("/wins");
+    await page.locator(".date-picker").click();
+    await page.getByRole("button", { name: "اليوم", exact: true }).click();
+    await expect(page.locator(".date-picker strong")).toBeVisible();
+  } finally {
+    await action(ctx, { op: "erase" });
   }
 });

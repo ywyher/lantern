@@ -27,10 +27,11 @@ export async function notifyMember(
   uid: string,
   other: string,
   kind: string,
+  context: { target: string } | { room: string },
 ) {
   if (other !== uid)
     await tx.execute(
-      sql`insert into notices(uid,kind) select uid,${kind} from profiles where uid=${other} and data->>'notify'='true' and ${allowed(uid, other)}`,
+      sql`insert into notices(uid,kind,actor,target,room) select uid,${kind},${uid},${"target" in context ? context.target : null},${"room" in context ? context.room : null} from profiles where uid=${other} and data->>'notify'='true' and ${allowed(uid, other)}`,
     );
 }
 

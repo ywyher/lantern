@@ -3,6 +3,7 @@ import { useQueryState } from "nuqs";
 import { By } from "@/components/avatar";
 import { Block } from "@/components/block";
 import { Composer } from "@/components/composer/composer";
+import { ConfirmButton } from "@/components/confirm-button";
 import { Entries } from "@/components/entries/entries";
 import { useEntries, useRooms } from "@/lib/hooks/use-community";
 import { useApp } from "@/lib/providers/member-provider";
@@ -22,41 +23,47 @@ export default function MessagesPage() {
           {t("someoneLikeMe")}
         </a>
       )}
-      {rooms.map((r) => (
-        <div className="between line" key={r.id}>
-          <By id={other(r)} />
-          <div className="row">
-            {r.accepted ? (
-              <button
-                className="chip"
-                aria-pressed={room === r.id}
-                type="button"
-                onClick={() => setRoom(r.id)}
-              >
-                {r.friends ? `${t("friends")} · ` : ""}
-                {t("chat")}
-              </button>
-            ) : r.sender === me.id ? (
-              <small>{t("pending")}</small>
-            ) : (
-              <>
+      {rooms
+        .toSorted((a, b) => Number(b.id === room) - Number(a.id === room))
+        .map((r) => (
+          <div
+            className="between line"
+            data-selected={room === r.id || undefined}
+            key={r.id}
+          >
+            <By id={other(r)} />
+            <div className="row">
+              {r.accepted ? (
                 <button
+                  className="chip"
+                  aria-pressed={room === r.id}
                   type="button"
-                  onClick={() => act({ op: "accept", id: r.id })}
+                  onClick={() => setRoom(r.id)}
                 >
-                  {t("accept")}
+                  {r.friends ? `${t("friends")} · ` : ""}
+                  {t("chat")}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => act({ op: "decline", id: r.id })}
-                >
-                  {t("decline")}
-                </button>
-              </>
-            )}
+              ) : r.sender === me.id ? (
+                <small>{t("pending")}</small>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => act({ op: "accept", id: r.id })}
+                  >
+                    {t("accept")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => act({ op: "decline", id: r.id })}
+                  >
+                    {t("decline")}
+                  </button>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
       {current && (
         <section className="stack" key={current.id}>
           <By id={other(current)} />
@@ -85,15 +92,11 @@ export default function MessagesPage() {
               {t.label(current.muted ? "Unmute" : "Mute")}
             </button>
             <Block id={other(current)} />
-            <button
-              type="button"
-              onClick={() => {
-                if (confirm(t("leaveConfirm")))
-                  act({ op: "leave", id: current.id });
-              }}
-            >
-              {t("leave")}
-            </button>
+            <ConfirmButton
+              label={t("leave")}
+              question={t("leaveConfirm")}
+              onAccept={async () => act({ op: "leave", id: current.id })}
+            />
           </div>
           <Entries
             list={items

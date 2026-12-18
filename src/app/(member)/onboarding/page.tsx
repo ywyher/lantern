@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Follow } from "@/components/follow";
 import { ProfileFields } from "@/components/profile/profile-fields";
+import { Progress } from "@/components/ui/progress";
 import { roles, slug, spaces, stages } from "@/lib/community";
 import { usePreferences } from "@/lib/hooks/use-preferences";
 import { useApp } from "@/lib/providers/member-provider";
@@ -37,7 +38,10 @@ export default function OnboardingPage() {
       <small>
         {index + 1} / {steps.length}
       </small>
-      <progress value={index + 1} max={steps.length} />
+      <Progress
+        value={Math.round(((index + 1) * 100) / steps.length)}
+        aria-label={`${index + 1} / ${steps.length}`}
+      />
       <ProfileFields {...{ p, set, other, setOther, current }} />
       {current === "finish" ? (
         <>

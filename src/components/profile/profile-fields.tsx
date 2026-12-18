@@ -1,4 +1,7 @@
 "use client";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   intents,
   type Profile,
@@ -65,31 +68,30 @@ export function ProfileFields({
       {setup && show("privacy") && (
         <>
           <h2>{t("visibilityQuestion")}</h2>
-          <label className="row">
-            <input
-              type="checkbox"
+          <Label className="row">
+            <Checkbox
               checked={p.visible.includes("type")}
-              onChange={(e) =>
+              onCheckedChange={(e) =>
                 set({
                   ...p,
-                  visible: e.target.checked ? ["type", "stage"] : [],
+                  visible: e === true ? ["type", "stage"] : [],
                 })
               }
             />
             {t("allowVisibility")}
-          </label>
+          </Label>
         </>
       )}
       {options("interests", t("interestsQuestion"), spaces.slice(0, 6))}
       {show("interests") && (
-        <label>
+        <Label>
           {t("otherInterest")}
-          <input
+          <Input
             maxLength={40}
             value={other}
             onChange={(e) => setOther(e.target.value)}
           />
-        </label>
+        </Label>
       )}
       {options("intents", t("goalsQuestion"), intents)}
     </>

@@ -36,9 +36,14 @@ export const updateProfile: Action<"profile"> = async ({
         .onConflictDoNothing();
   }
 };
-export const markRead: Action<"read"> = async ({ tx, viewer: me }) => {
+export const markRead: Action<"read"> = async ({ tx, viewer: me, input }) => {
   const uid = me.id;
-  await tx.update(s.notices).set({ seen: true }).where(eq(s.notices.uid, uid));
+  await tx
+    .update(s.notices)
+    .set({ seen: true })
+    .where(
+      input.id ? sql`uid=${uid} and id=${input.id}` : eq(s.notices.uid, uid),
+    );
 };
 export const followSpace: Action<"follow"> = async ({
   tx,

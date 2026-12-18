@@ -8,11 +8,10 @@ export const publish: Action<"post" | "comment"> = async ({
 }) => {
   const uid = me.id;
   const { op, key, body } = input;
-  const gif = op === "comment" ? input.gif : undefined;
+  const { gif } = input;
   requireValue((body || key || gif) && !(key && gif));
   let target = "";
   if (op === "post") {
-    requireValue(!gif);
     target = (
       await tx
         .insert(s.posts)
@@ -33,9 +32,10 @@ export const publish: Action<"post" | "comment"> = async ({
         .values({ uid, body, parent: p?.parent || parent, [root.kind]: id })
         .returning()
     )[0].id;
-    if (root.uid) await notifyMember(tx, uid, root.uid, "New comment");
+    if (root.uid)
+      await notifyMember(tx, uid, root.uid, "New comment", { target });
     if (p?.uid && p.uid !== root.uid)
-      await notifyMember(tx, uid, p.uid, "New reply");
+      await notifyMember(tx, uid, p.uid, "New reply", { target });
   }
   if (key) {
     const [upload] = await tx
@@ -58,13 +58,18 @@ export const publish: Action<"post" | "comment"> = async ({
         .values({ ...media, comment_id: target, type: "image" });
     await tx.delete(s.uploads).where(eq(s.uploads.key, key));
   }
-  if (gif)
-    await tx.insert(s.attachments).values({
-      comment_id: target,
-      type: "gif",
+  if (gif) {
+    const media = {
       source: gif.url,
       width: gif.width,
       height: gif.height,
       alt_text: input.alt,
-    });
+    };
+    if (op === "post")
+      await tx.insert(s.postImages).values({ ...media, post_id: target });
+    else
+      await tx
+        .insert(s.attachments)
+        .values({ ...media, comment_id: target, type: "gif" });
+  }
 };

@@ -3,6 +3,10 @@ import { toast } from "sonner";
 import { Avatar } from "@/components/avatar";
 import { ProfileFields } from "@/components/profile/profile-fields";
 import { MyImages } from "@/components/profile/profile-images";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { fields } from "@/lib/community";
 import { usePreferences } from "@/lib/hooks/use-preferences";
 import { useApp } from "@/lib/providers/member-provider";
@@ -35,44 +39,54 @@ export default function SettingsPage() {
           </button>
         ))}
       </div>
-      <label>
+      <Label>
         {t("bio")}
-        <textarea
+        <Textarea
           value={p.bio}
           maxLength={220}
           onChange={(e) => set({ ...p, bio: e.target.value })}
         />
-      </label>
+      </Label>
       <ProfileFields {...{ p, set, other, setOther }} />
       <h2>{t("visibleFields")}</h2>
-      {fields.map((k) => (
-        <label key={k} className="row">
-          <input
-            type="checkbox"
-            checked={p.visible.includes(k)}
-            onChange={() => set({ ...p, visible: toggle(p.visible, k) })}
+      <div className="visibility-grid">
+        {fields.map((k) => (
+          <Label key={k} className="row">
+            <Checkbox
+              checked={p.visible.includes(k)}
+              onCheckedChange={() =>
+                set({ ...p, visible: toggle(p.visible, k) })
+              }
+            />
+            {t.label(k)}
+          </Label>
+        ))}
+      </div>
+      <section className="preferences stack">
+        <Label className="row">
+          <Switch
+            checked={p.matching}
+            onCheckedChange={() => set({ ...p, matching: !p.matching })}
           />
-          {t.label(k)}
-        </label>
-      ))}
-      <hr />
-      <label className="row">
-        <input
-          type="checkbox"
-          checked={p.matching}
-          onChange={() => set({ ...p, matching: !p.matching })}
-        />
-        {t("matching")}
-      </label>
-      <small>{t("matchingHint")}</small>
-      <label className="row">
-        <input
-          type="checkbox"
-          checked={p.notify}
-          onChange={() => set({ ...p, notify: !p.notify })}
-        />
-        {t("notifications")}
-      </label>
+          {t("matching")}
+        </Label>
+        <small>{t("matchingHint")}</small>
+        <Label className="row">
+          <Switch
+            checked={!!p.messageRequests}
+            onCheckedChange={(e) => set({ ...p, messageRequests: e === true })}
+          />
+          {t("allowRequests")}
+        </Label>
+        <small>{t("requestsHint")}</small>
+        <Label className="row">
+          <Switch
+            checked={p.notify}
+            onCheckedChange={() => set({ ...p, notify: !p.notify })}
+          />
+          {t("notifications")}
+        </Label>
+      </section>
       <button
         className="primary"
         type="button"

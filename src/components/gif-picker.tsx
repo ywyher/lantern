@@ -3,7 +3,9 @@ import ky from "ky";
 import Image from "next/image";
 import { useState } from "react";
 import { useDebounce } from "use-debounce";
-import type { Gif } from "@/lib/commands";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { type Gif, gifSchema } from "@/lib/commands";
 import { useApp } from "@/lib/providers/member-provider";
 
 type KlipyGif = {
@@ -15,36 +17,65 @@ export function GifPicker({ onGifClick }: { onGifClick: (g: Gif) => void }) {
   const { t } = useApp();
   const [query, setQuery] = useState("");
   const [debouncedQuery] = useDebounce(query, 600);
-  const { data, error, isLoading, fetchNextPage, hasNextPage } =
-    useInfiniteQuery({
-      queryKey: ["gifs", debouncedQuery],
-      queryFn: ({ pageParam }) =>
-        ky
-          .get("/api/gifs", {
-            searchParams: { page: pageParam, q: debouncedQuery },
-          })
-          .json<{ data: KlipyGif[] }>(),
-      getNextPageParam: (lastPage, allPages) =>
-        lastPage.data.length ? allPages.length + 1 : undefined,
-      initialPageParam: 1,
-      gcTime: 0,
-    });
+  const {
+    data,
+    error,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    refetch,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["gifs", debouncedQuery],
+    queryFn: ({ pageParam }) =>
+      ky
+        .get("/api/gifs", {
+          searchParams: { page: pageParam, q: debouncedQuery },
+        })
+        .json<{ data: KlipyGif[] }>(),
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.data.length ? allPages.length + 1 : undefined,
+    initialPageParam: 1,
+    gcTime: 0,
+    retry: false,
+  });
   const gifs = data?.pages.flatMap((page) => page.data ?? []) ?? [];
   return (
     <div className="stack">
-      <label>
+      <Label>
         {t("gifSearch")}
-        <input value={query} onChange={(e) => setQuery(e.target.value)} />
-      </label>
-      {isLoading ? "…" : error || !gifs.length ? t("noResults") : null}
-      <div className="grid grid-cols-3 gap-1">
+        <Input
+          maxLength={80}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </Label>
+      {isLoading ? (
+        "…"
+      ) : error ? (
+        <button type="button" onClick={() => refetch()}>
+          {t("retry")}
+        </button>
+      ) : !gifs.length ? (
+        t("noResults")
+      ) : null}
+      <div className="gif-grid grid grid-cols-3 gap-1">
         {gifs.map((g) => {
-          const gif = g.file.sm?.gif || g.file.md?.gif || g.file.hd.gif;
+          const options = [
+            g.file?.sm?.gif,
+            g.file?.md?.gif,
+            g.file?.hd?.gif,
+          ].filter((gif) => gifSchema.safeParse(gif).success);
+          const gif = options[0];
+          if (!gif) return null;
           return (
             <button
               type="button"
               key={g.id}
-              onClick={() => onGifClick(g.file.hd?.gif || gif)}
+              onClick={() => onGifClick(options.at(-1) || gif)}
             >
               <Image
                 unoptimized
@@ -58,7 +89,11 @@ export function GifPicker({ onGifClick }: { onGifClick: (g: Gif) => void }) {
         })}
       </div>
       {hasNextPage && (
-        <button type="button" onClick={() => fetchNextPage()}>
+        <button
+          type="button"
+          disabled={isFetchingNextPage}
+          onClick={() => fetchNextPage()}
+        >
           {t("more")}
         </button>
       )}

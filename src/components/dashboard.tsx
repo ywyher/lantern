@@ -29,7 +29,7 @@ const nav = [
   ["notifications", "Notifications", Bell],
   ["profile", "Profile", UserRound],
   ["settings", "Settings", Settings],
-  ["admin", "Moderation", Shield],
+  ["admin", "Admin", Shield],
 ] as const;
 export function Dashboard({ children }: { children: React.ReactNode }) {
   const { me, notifications, t } = useApp();

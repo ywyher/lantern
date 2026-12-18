@@ -1,13 +1,16 @@
 "use client";
+import { ConfirmButton } from "@/components/confirm-button";
 import { Media } from "@/components/entries/media";
 import { useReports } from "@/lib/hooks/use-community";
 import { useApp } from "@/lib/providers/member-provider";
-export function Moderation() {
+export default function Moderation() {
   const { t, act } = useApp();
   const reports = useReports();
   return (
     <>
-      <h1>{t("moderation")}</h1>
+      <h2>
+        {t("moderation")} · {reports.length}
+      </h2>
       {!reports.length && <p>{t("noReports")}</p>}
       {reports.map((r) => (
         <section className="entry" key={r.id}>
@@ -18,15 +21,12 @@ export function Moderation() {
             {r.action
               ? t.label(r.action)
               : (["dismiss", "moderate", "suspend"] as const).map((op) => (
-                  <button
-                    type="button"
+                  <ConfirmButton
                     key={op}
-                    onClick={() => {
-                      if (confirm(`${t.label(op)}?`)) act({ op, id: r.id });
-                    }}
-                  >
-                    {t.label(op)}
-                  </button>
+                    label={t.label(op)}
+                    question={`${t.label(op)}?`}
+                    onAccept={async () => act({ op, id: r.id })}
+                  />
                 ))}
           </div>
         </section>

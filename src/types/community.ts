@@ -1,5 +1,6 @@
 import type { Profile } from "@/lib/community";
 export type Person = {
+  canRequest?: boolean;
   image: string | null;
   banner: string | null;
   id: string;
@@ -37,7 +38,19 @@ export type Room = {
   friends: boolean;
 };
 export type Viewer = { id: string; name: string; role: string };
-export type Notice = { id: string; kind: string; seen: boolean };
+export type Notice = {
+  created: string;
+  name: string | null;
+  room: string | null;
+  target: string | null;
+  preview: string | null;
+  thread: string | null;
+  section: string | null;
+  reaction: string | null;
+  id: string;
+  kind: string;
+  seen: boolean;
+};
 export type Report = {
   id: string;
   body: string;
