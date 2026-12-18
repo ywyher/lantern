@@ -3,10 +3,9 @@ import ky from "ky";
 import Image from "next/image";
 import { useState } from "react";
 import { useDebounce } from "use-debounce";
-import type { Command } from "@/lib/community";
-import { useApp } from "./context";
+import type { Gif } from "@/lib/commands";
+import { useApp } from "@/lib/providers/member-provider";
 
-type Gif = NonNullable<Command["gif"]>;
 type KlipyGif = {
   id: string;
   title: string;
@@ -34,17 +33,10 @@ export function GifPicker({ onGifClick }: { onGifClick: (g: Gif) => void }) {
   return (
     <div className="stack">
       <label>
-        {t(
-          "Search Klipy · sends your search terms",
-          "بحث Klipy · تتم مشاركة كلمات بحثك",
-        )}
+        {t("gifSearch")}
         <input value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
-      {isLoading
-        ? "…"
-        : error || !gifs.length
-          ? t("No results", "لا توجد نتائج")
-          : null}
+      {isLoading ? "…" : error || !gifs.length ? t("noResults") : null}
       <div className="grid grid-cols-3 gap-1">
         {gifs.map((g) => {
           const gif = g.file.sm?.gif || g.file.md?.gif || g.file.hd.gif;
@@ -67,7 +59,7 @@ export function GifPicker({ onGifClick }: { onGifClick: (g: Gif) => void }) {
       </div>
       {hasNextPage && (
         <button type="button" onClick={() => fetchNextPage()}>
-          {t("More", "المزيد")}
+          {t("more")}
         </button>
       )}
     </div>

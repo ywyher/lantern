@@ -1,0 +1,128 @@
+.composer,
+.support,
+.wins,
+.skeleton {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+}
+.composer,
+.skeleton {
+  background: var(--panel);
+  gap: 14px;
+}
+.skeleton {
+  height: 160px;
+}
+.composer textarea {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+  min-height: 76px;
+  font-size: 1.12rem;
+}
+.composer select {
+  max-width: 165px;
+  font-size: 0.9rem;
+  padding: 8px;
+  width: auto;
+}
+.composer .primary {
+  padding: 9px 22px;
+}
+.letter textarea {
+  min-height: 265px;
+  font:
+    1.35rem / 1.7 var(--display),
+    var(--arabic);
+}
+.entry,
+.line,
+.comment,
+.message {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0 18px;
+}
+.entry p,
+.message p,
+.comment p {
+  white-space: pre-wrap;
+  margin: 13px 0;
+  line-height: 1.67;
+}
+.entry small,
+.comment small,
+.message small,
+.actions {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.actions {
+  gap: 12px;
+}
+.actions .chip {
+  padding: 3px 11px;
+  font-size: 0.88rem;
+  min-height: 33px;
+}
+.actions + div {
+  margin-top: 16px;
+}
+.thread {
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 18px;
+}
+.comment .avatar,
+.message .avatar {
+  width: 29px;
+  height: 29px;
+}
+.media {
+  width: auto;
+  max-height: 450px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
+.line svg {
+  color: var(--sage);
+}
+.wins .entry:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.attach {
+  position: relative;
+  overflow: hidden;
+}
+.attach input[type="file"] {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  clip-path: none;
+}
+@media (max-width: 800px) {
+  .composer,
+  .wins {
+    padding: 14px;
+  }
+  .composer select {
+    max-width: 133px;
+  }
+  .composer .primary {
+    padding: 9px 15px;
+  }
+  .entry small,
+  .comment small {
+    font-size: 0.8rem;
+  }
+  .actions {
+    gap: 9px;
+  }
+}

@@ -1,0 +1,160 @@
+:root {
+  --paper: #faf6eb;
+  --ink: #292e25;
+  --muted: #625e52;
+  --line: #ded8c7;
+  --accent: #aa421d;
+  --sage: #375e4e;
+  --panel: #fffdf6;
+  --tint: #e6ecdf;
+  color-scheme: light;
+}
+.dark {
+  --paper: #1b211e;
+  --ink: #f9edd3;
+  --muted: #c5c0af;
+  --line: #444d44;
+  --accent: #ffab76;
+  --sage: #b3d3ae;
+  --panel: #252d28;
+  --tint: #344238;
+  color-scheme: dark;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    17px / 1.56 var(--sans),
+    var(--arabic),
+    sans-serif;
+}
+h1,
+h2,
+h3,
+.brand {
+  font-family: var(--display), var(--arabic), serif;
+  line-height: 1.12;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 4vw, 3.25rem);
+}
+h2 {
+  font-size: 1.72rem;
+}
+h3 {
+  font-size: 1.35rem;
+}
+:lang(ar) {
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+:focus-visible {
+  outline: 3px solid var(--sage);
+  outline-offset: 4px;
+}
+a,
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  transition:
+    background 0.16s,
+    color 0.16s;
+  font-weight: 600;
+}
+button {
+  min-height: 38px;
+}
+a:hover,
+button:hover {
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.primary,
+.primary[data-slot] {
+  background: var(--accent);
+  color: var(--paper);
+  padding: 0.8rem 1.35rem;
+  border-radius: 11px;
+  font-size: 1rem;
+  font-weight: 650;
+  height: auto;
+}
+.primary:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.row,
+.between,
+footer,
+.points li,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.between {
+  justify-content: space-between;
+}
+.stack,
+.narrow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.narrow {
+  max-width: 510px;
+  margin: 50px auto;
+  width: 100%;
+}
+input,
+textarea,
+select {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 1rem;
+  color: var(--ink);
+  font-weight: 400;
+}
+input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--sage);
+}
+label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+label > input:not([type="checkbox"]) {
+  margin-top: 6px;
+}
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+small,
+.muted {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+html[lang="ar"] body,
+html[lang="ar"] :is(h1, h2, h3, .brand) {
+  font-family: var(--arabic), var(--sans), sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  body * {
+    transition-duration: 0s;
+  }
+}

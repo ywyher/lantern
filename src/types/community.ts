@@ -20,6 +20,7 @@ export type Entry = {
   day: string;
   source?: string;
   alt?: string;
+  replies: number;
   hearts: number;
   hugs: number;
   mine: string;
@@ -33,21 +34,20 @@ export type Room = {
   friend?: string;
   friends: boolean;
 };
-export type State = {
-  suggested?: string;
-  me: { id: string; name: string; role: string };
+export type Viewer = { id: string; name: string; role: string };
+export type Notice = { id: string; kind: string; seen: boolean };
+export type Report = {
+  id: string;
+  body: string;
+  content: string | null;
+  action: string | null;
+  source?: string;
+};
+export type Account = {
+  me: Viewer;
   profile: Profile | null;
   spaces: string[];
-  people: Person[];
-  items: Entry[];
-  rooms: Room[];
-  notifications: { id: string; kind: string; seen: boolean }[];
-  reports: {
-    id: string;
-    body: string;
-    content: string;
-    action: string;
-    source?: string;
-  }[];
+  notifications: Notice[];
   klipy: boolean;
 };
+export type Directory = { people: Person[]; suggested?: string };

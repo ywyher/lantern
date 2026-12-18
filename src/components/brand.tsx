@@ -1,7 +1,9 @@
 "use client";
 import { Languages, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { translate } from "@/lib/locale";
 export function Brand({ ar }: { ar: boolean }) {
+  const t = translate(ar);
   return (
     <a href="/" className="brand">
       <svg
@@ -22,11 +24,12 @@ export function Brand({ ar }: { ar: boolean }) {
           d="M16 32Q6 30 17 18Q28 31 16 32"
         />
       </svg>
-      {ar ? "فانوس" : "Lantern"}
+      {t("brand")}
     </a>
   );
 }
 export function Tools({ ar }: { ar: boolean }) {
+  const t = translate(ar);
   const { resolvedTheme, setTheme } = useTheme();
   return (
     <div className="row tools">
@@ -39,11 +42,11 @@ export function Tools({ ar }: { ar: boolean }) {
         }}
       >
         <Languages size={18} />
-        {ar ? "English" : "العربية"}
+        {t("switchLanguage")}
       </button>
       <button
         type="button"
-        aria-label={ar ? "تبديل المظهر" : "Toggle theme"}
+        aria-label={t("theme")}
         onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       >
         <Moon className="moon" />
@@ -53,12 +56,10 @@ export function Tools({ ar }: { ar: boolean }) {
   );
 }
 export function Note({ ar }: { ar: boolean }) {
+  const t = translate(ar);
   return (
     <small>
-      {ar
-        ? "دعم الأقران وليس نصيحة طبية."
-        : "Peer support, not medical advice."}{" "}
-      <a href="/support">{ar ? "الدعم" : "Get support"}</a>
+      {t("peerNote")} <a href="/support">{t("getSupport")}</a>
     </small>
   );
 }
