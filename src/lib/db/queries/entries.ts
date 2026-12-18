@@ -14,7 +14,8 @@ export async function entries(
     space: sql`kind='post' and space=${target}`,
     chat: sql`kind='chat' and space=${target}`,
     comments: sql`kind='comment' and root=${target}`,
-    dm: sql`kind='dm' and root=${target}`,
+    // visible_content stores the conversation ID in the space column.
+    dm: sql`kind='dm' and space=${target}`,
     profile: sql`kind in ('win','letter') and shared and not anon and uid=${target}`,
     wins: sql`kind='win' and uid=${v}`,
     letters: sql`kind='letter' and uid=${v}`,
@@ -24,7 +25,8 @@ export async function entries(
     await db.execute<Entry>(sql`with permitted as (select * from ${visible(v)}),
 page as (select * from permitted where ${filters[scope]} order by created desc ${scope === "chat" ? sql`limit ${count}` : sql.empty()})
  select c.id,case when c.anon and c.uid<>${v} then null else c.uid end as uid,
- c.kind,c.body,c.created,c.space,c.root,c.parent,c.shared,c.anon,c.day,c.note,coalesce(i.source,a.source) as source,coalesce(i.alt_text,a.alt_text) alt,
+ c.kind,c.body,c.created,case when c.kind <> 'dm' then c.space end as space,
+ case when c.kind='dm' then c.space else c.root end as root,c.parent,c.shared,c.anon,c.day,c.note,coalesce(i.source,a.source) as source,coalesce(i.alt_text,a.alt_text) alt,
  (select count(*)::int from reactions where target=c.id and kind='❤️') hearts,
  (select count(*)::int from reactions where target=c.id and kind='🤗') hugs,
 (select count(*)::int from permitted where kind='comment' and root=c.id) as replies,

@@ -17,6 +17,7 @@ export const roles = [
   "Here to learn",
 ];
 export const types = ["A", "B", "C", "Not sure", "Prefer not to say"];
+export const courses = ["Acute", "Chronic", "Not sure", "Prefer not to say"];
 export const stages = [
   "Just diagnosed",
   "On treatment",
@@ -34,6 +35,7 @@ export const intents = [
 export const fields = [
   "role",
   "type",
+  "course",
   "stage",
   "interests",
   "spaces",
@@ -41,6 +43,7 @@ export const fields = [
 ] as const;
 export const profileSchema = z.object({
   role: z.enum(roles).or(z.literal("")).default(""),
+  course: z.enum(courses).or(z.literal("")).default(""),
   type: z.enum(types).or(z.literal("")).default(""),
   stage: z.enum(stages).or(z.literal("")).default(""),
   interests: z.array(z.string().trim().min(1).max(40)).max(8).default([]),

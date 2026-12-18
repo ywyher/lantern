@@ -19,6 +19,7 @@ export const updateProfile: Action<"profile"> = async ({
   requireValue(profile);
   if (profile.role !== "I have hepatitis") {
     profile.type = "";
+    profile.course = "";
     profile.stage = "";
   }
   profile.interests = [...new Set(profile.interests)];

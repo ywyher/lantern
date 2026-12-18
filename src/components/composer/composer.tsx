@@ -5,6 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Note } from "@/components/brand";
 import { Crisis } from "@/components/crisis";
+import { GifPicker } from "@/components/gif-picker";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -79,6 +85,7 @@ export function Composer({
           : t("postPrompt");
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || (!body.trim() && !file && !gif)) return;
     const form = e.currentTarget,
       data = new FormData(form);
     wait(true);
@@ -131,6 +138,7 @@ export function Composer({
         share(false);
         hide(true);
         open(false);
+        if (chat) requestAnimationFrame(() => editor.current?.focus());
         done?.();
       }
     } finally {
@@ -143,6 +151,18 @@ export function Composer({
       <Textarea
         ref={editor}
         disabled={busy}
+        onKeyDown={(e) => {
+          if (
+            !chat ||
+            e.key !== "Enter" ||
+            e.shiftKey ||
+            e.nativeEvent.isComposing ||
+            e.nativeEvent.keyCode === 229
+          )
+            return;
+          e.preventDefault();
+          if (!e.repeat) e.currentTarget.form?.requestSubmit();
+        }}
         onPaste={(e) => {
           const image = e.clipboardData.files[0];
           if (!supportsMedia || !image?.type.startsWith("image/")) return;
@@ -164,11 +184,13 @@ export function Composer({
           {...{ win, shared, share, anon, hide, day, selectDay }}
         />
       )}
-      <Attachments {...{ file, gif, choose, select, picker, open }} />
+      <Attachments {...{ file, gif, choose, select, busy }} />
       <div className="between">
         <div className="row">
+          {chat && <small className="send-hint">{t("sendHint")}</small>}
           {op === "post" && !space && (
             <Select
+              disabled={busy}
               dir={ar ? "rtl" : "ltr"}
               value={tag}
               onValueChange={(v) => tagged(v === "none" ? "" : v)}
@@ -191,6 +213,7 @@ export function Composer({
               <ImagePlus size={21} />
               <input
                 type="file"
+                disabled={busy}
                 className="sr-only"
                 aria-label={t("image")}
                 accept="image/jpeg,image/png,image/webp"
@@ -202,14 +225,30 @@ export function Composer({
             </label>
           )}
           {supportsMedia && klipy && !file && !gif && (
-            <button
-              className="gif-toggle"
-              type="button"
-              aria-expanded={picker}
-              onClick={() => open(!picker)}
-            >
-              GIF
-            </button>
+            <Popover open={picker} onOpenChange={open}>
+              <PopoverTrigger asChild>
+                <button className="gif-toggle" type="button" disabled={busy}>
+                  GIF
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                className="gif-panel"
+                aria-label={t("searchGif")}
+                side="top"
+                sideOffset={10}
+                collisionPadding={12}
+                dir={ar ? "rtl" : "ltr"}
+              >
+                <GifPicker
+                  onClose={() => open(false)}
+                  onGifClick={(g) => {
+                    select(g);
+                    open(false);
+                    requestAnimationFrame(() => editor.current?.focus());
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
           )}
         </div>
         <button

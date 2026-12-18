@@ -1,7 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { eq } from "drizzle-orm";
 import { Resend } from "resend";
 import { loginSchema } from "./community";
 import db from "./db";
@@ -34,6 +36,28 @@ export const auth = betterAuth({
     env.BETTER_AUTH_SECRET ||
     (process.env.NODE_ENV === "development" ? local.lanternSecret : undefined),
   database: drizzleAdapter(db, { provider: "pg", schema }),
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email") return;
+      const identifier = ctx.body?.email;
+      if (!loginSchema.shape.name.unwrap().safeParse(identifier).success)
+        return;
+      // Resolve exact unique names inside the same rate-limited sign-in flow.
+      const [member] = await db
+        .select({ email: schema.user.email })
+        .from(schema.user)
+        .where(eq(schema.user.name, identifier));
+      if (!member) {
+        if (typeof ctx.body.password === "string")
+          await ctx.context.password.hash(ctx.body.password);
+        throw new APIError("UNAUTHORIZED", {
+          code: "INVALID_EMAIL_OR_PASSWORD",
+          message: "Invalid email or password",
+        });
+      }
+      return { context: { body: { ...ctx.body, email: member.email } } };
+    }),
+  },
   databaseHooks: {
     user: {
       create: {

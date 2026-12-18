@@ -20,7 +20,19 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
   const schema = z.object({
     name: sign ? loginSchema.shape.name.unwrap() : z.string().optional(),
     password: forgot ? z.string().optional() : loginSchema.shape.password,
-    email: reset ? z.string().optional() : loginSchema.shape.email,
+    email: reset
+      ? z.string().optional()
+      : mode === "login"
+        ? z
+            .string()
+            .trim()
+            .pipe(
+              z.union([
+                loginSchema.shape.email,
+                loginSchema.shape.name.unwrap(),
+              ]),
+            )
+        : loginSchema.shape.email,
   });
   const {
     register,
@@ -66,17 +78,19 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
       )}
       {!reset && (
         <Label>
-          {t("emailHint")}
+          {mode === "login" ? t("loginHint") : t("emailHint")}
           <Input
-            type="email"
-            autoComplete="email"
+            type={mode === "login" ? "text" : "email"}
+            autoCapitalize="none"
+            spellCheck={false}
+            autoComplete={mode === "login" ? "username" : "email"}
             aria-invalid={!!errors.email}
             aria-describedby={errors.email ? "email-error" : undefined}
             {...register("email")}
           />
           {errors.email && (
             <small className="danger" id="email-error">
-              {t("invalidEmail")}
+              {mode === "login" ? t("invalidLogin") : t("invalidEmail")}
             </small>
           )}
         </Label>

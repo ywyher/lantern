@@ -3,6 +3,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  courses,
   intents,
   type Profile,
   roles,
@@ -32,10 +33,10 @@ export function ProfileFields({
   const setup = !!current;
   const show = (key: string) =>
     current
-      ? current === key
-      : !["type", "stage"].includes(key) || p.role === roles[0];
+      ? current === key || (key === "course" && current === "type")
+      : !["type", "course", "stage"].includes(key) || p.role === roles[0];
   const options = (
-    k: "role" | "stage" | "type" | "interests" | "intents",
+    k: "role" | "stage" | "course" | "type" | "interests" | "intents",
     title: string,
     values: string[],
   ) =>
@@ -64,6 +65,7 @@ export function ProfileFields({
     <>
       {options("role", t("roleQuestion"), roles)}
       {options("type", t("typeQuestion"), types)}
+      {options("course", t("courseQuestion"), courses)}
       {options("stage", t("stageQuestion"), stages)}
       {setup && show("privacy") && (
         <>
@@ -74,7 +76,7 @@ export function ProfileFields({
               onCheckedChange={(e) =>
                 set({
                   ...p,
-                  visible: e === true ? ["type", "stage"] : [],
+                  visible: e === true ? ["type", "course", "stage"] : [],
                 })
               }
             />

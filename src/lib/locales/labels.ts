@@ -1,6 +1,9 @@
 import type { en } from "./en";
 // Map existing database values to message IDs without changing stored records.
 export const labels: Readonly<Record<string, keyof typeof en>> = {
+  Acute: "acute",
+  Chronic: "chronic",
+  course: "course",
   Accept: "accept",
   "Accept friendship": "acceptFriendship",
   "Add friend": "addFriend",

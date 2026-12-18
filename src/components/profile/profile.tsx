@@ -24,14 +24,35 @@ export function Profile({ username }: { username?: string }) {
       <ProfileImages person={p} editable={p.id === me.id} />
       <h1>{p.name}</h1>
       {d.bio && <p dir="auto">{d.bio}</p>}
-      {(["role", "type", "stage", "interests", "intents"] as const).map((k) =>
+      {(
+        ["role", "type", "course", "stage", "interests", "intents"] as const
+      ).map((k) =>
         d[k]?.length ? (
           <p key={k}>
             <strong>{t.label(k)} · </strong>
-            {[d[k]]
-              .flat()
-              .map((v) => t.label(v || ""))
-              .join(" · ")}
+            {k === "interests"
+              ? d.interests?.map((interest, index) => {
+                  const space = spaces.find((s) => slug(s) === slug(interest));
+                  return (
+                    <span key={interest}>
+                      {index > 0 && " · "}
+                      {space ? (
+                        <Link
+                          className="interest-link"
+                          href={`/spaces/${slug(space)}`}
+                        >
+                          {t.label(space)}
+                        </Link>
+                      ) : (
+                        <bdi>{interest}</bdi>
+                      )}
+                    </span>
+                  );
+                })
+              : [d[k]]
+                  .flat()
+                  .map((v) => t.label(v || ""))
+                  .join(" · ")}
           </p>
         ) : null,
       )}
