@@ -5,7 +5,7 @@ import { By } from "@/components/avatar";
 import { Block } from "@/components/block";
 import { Composer } from "@/components/composer/composer";
 import { ConfirmButton } from "@/components/confirm-button";
-import { Entries } from "@/components/entries/entries";
+import { MessageLog } from "@/components/entries/message-log";
 import { useEntries, useRooms } from "@/lib/hooks/use-community";
 import { useApp } from "@/lib/providers/member-provider";
 export default function MessagesPage() {
@@ -97,37 +97,39 @@ export default function MessagesPage() {
       )}
       {current && (
         <section className="stack" key={current.id}>
-          <By id={other(current)} />
-          <div className="row actions">
-            {!current.friends && (
+          <div className="between conversation-header">
+            <By id={other(current)} />
+            <div className="row actions">
+              {!current.friends && (
+                <button
+                  type="button"
+                  disabled={current.friend === me.id}
+                  onClick={() => act({ op: "friend", id: current.id })}
+                >
+                  {t.label(
+                    current.friend === me.id
+                      ? "Pending"
+                      : current.friend
+                        ? "Accept friendship"
+                        : "Add friend",
+                  )}
+                </button>
+              )}
               <button
                 type="button"
-                disabled={current.friend === me.id}
-                onClick={() => act({ op: "friend", id: current.id })}
+                onClick={() =>
+                  act({ op: "mute", id: current.id, muted: !current.muted })
+                }
               >
-                {t.label(
-                  current.friend === me.id
-                    ? "Pending"
-                    : current.friend
-                      ? "Accept friendship"
-                      : "Add friend",
-                )}
+                {t.label(current.muted ? "Unmute" : "Mute")}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() =>
-                act({ op: "mute", id: current.id, muted: !current.muted })
-              }
-            >
-              {t.label(current.muted ? "Unmute" : "Mute")}
-            </button>
-            <Block id={other(current)} />
-            <ConfirmButton
-              label={t("leave")}
-              question={t("leaveConfirm")}
-              onAccept={async () => act({ op: "leave", id: current.id })}
-            />
+              <Block id={other(current)} />
+              <ConfirmButton
+                label={t("leave")}
+                question={t("leaveConfirm")}
+                onAccept={async () => act({ op: "leave", id: current.id })}
+              />
+            </div>
           </div>
           <Conversation id={current.id} />
         </section>
@@ -137,15 +139,10 @@ export default function MessagesPage() {
 }
 
 function Conversation({ id }: { id: string }) {
-  const { t } = useApp();
   const items = useEntries("dm", id);
   return (
     <>
-      {items.length ? (
-        <Entries list={[...items].reverse()} />
-      ) : (
-        <p className="muted">{t("emptyChat")}</p>
-      )}
+      <MessageLog items={items} />
       <Composer op="dm" id={id} />
     </>
   );

@@ -1,3 +1,26 @@
+html {
+  scrollbar-gutter: stable;
+}
+.shell,
+.public {
+  width: min(94%, 1080px);
+  margin-inline: auto;
+}
+.shell header,
+.public header {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 800px) {
+  .shell,
+  .public {
+    width: 91%;
+  }
+  .shell header,
+  .public header {
+    padding: 16px 0;
+  }
+}
 :root {
   --paper: #faf6eb;
   --ink: #292e25;

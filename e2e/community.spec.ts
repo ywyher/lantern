@@ -36,9 +36,17 @@ test("two members, privacy and deletion", async ({ page, browser }) => {
   try {
     await page.goto("/onboarding");
     await page.getByText("I have hepatitis", { exact: true }).click();
-    for (let i = 0; i < 6; i++)
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "B", exact: true }).click();
+    await page.getByRole("button", { name: "Acute", exact: true }).click();
+    for (let i = 0; i < 5; i++)
       await page.getByRole("button", { name: "Next" }).click();
     await page.getByText("Finish").click();
+    expect((await read(a)).profile).toMatchObject({
+      type: "B",
+      course: "Acute",
+      visible: [],
+    });
     await expect(page.getByRole("heading", { name: "Feed" })).toBeVisible();
     await page.getByRole("textbox").first().fill(`Hello ${random}`);
     await page.getByRole("button", { name: "Post", exact: true }).click();
@@ -115,11 +123,25 @@ test("two members, privacy and deletion", async ({ page, browser }) => {
     await action(b, { op: "dm", id: room, body: "early" }, 400);
     await action(a, { op: "accept", id: room });
     await action(b, { op: "dm", id: room, body: "hello" });
+    await page.goto(`/messages?room=${room}`);
+    await expect(page.locator(".message p")).toHaveText("hello");
+    const editor = page.locator(".dm textarea");
+    await editor.fill("one");
+    await editor.press("Shift+Enter");
+    await editor.pressSequentially("two");
+    await editor.press("Enter");
+    await expect(editor).toHaveValue("");
+    expect((await entries(b, "dm", room))[0]).toMatchObject({
+      body: "one\ntwo",
+      root: room,
+      space: null,
+    });
     await action(b, { op: "friend", id: room });
     await action(a, { op: "friend", id: room });
     expect((await rooms(b))[0].friends).toBe(true);
     await action(b, { op: "block", id: me });
     expect((await rooms(a)).length).toBe(0);
+    expect(await entries(a, "dm", room)).toHaveLength(0);
     expect((await b.get(url)).status()).toBe(404);
     await action(a, { op: "dm", id: room, body: "late" }, 400);
     await action(a, { op: "erase" });
@@ -358,7 +380,15 @@ test("Arabic mobile GIF previews, selection and private loading", async ({
     for (const op of ["post", "comment"]) {
       const form = page.locator(`form.${op}`);
       await form.locator(".gif-toggle").click();
-      await form.getByAltText("Purple").click();
+      const panel = page.getByRole("dialog");
+      await expect(panel).toBeInViewport();
+      await expect(form.locator(".gif-grid")).toHaveCount(0);
+      await expect(panel.getByRole("searchbox")).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(panel).toHaveCount(0);
+      await form.locator(".gif-toggle").click();
+      await panel.getByAltText("Purple").click();
+      await expect(panel).toHaveCount(0);
       await expect(form.locator(".attachment-preview")).toBeVisible();
       await form.locator("textarea").fill(name);
       await form.locator("[type=submit]").click();
@@ -385,5 +415,62 @@ test("Arabic mobile GIF previews, selection and private loading", async ({
     await expect(page.locator(".date-picker strong")).toBeVisible();
   } finally {
     await action(ctx, { op: "erase" });
+  }
+});
+
+test("username login, profile spaces, consistent headers and feed sorting", async ({
+  page,
+}) => {
+  const ctx = page.request;
+  const name = `Lantern${crypto.randomUUID().slice(0, 8)}`;
+  await signUp(ctx, name);
+  try {
+    await action(ctx, {
+      op: "profile",
+      profile: {
+        role: "I have hepatitis",
+        type: "B",
+        course: "Chronic",
+        interests: ["Gaming", "Sketching"],
+        visible: ["interests"],
+      },
+    });
+    await action(ctx, { op: "post", body: `popular ${name}` });
+    const [post] = await entries(ctx, "feed");
+    await action(ctx, { op: "react", id: post.id, body: "❤️" });
+    await action(ctx, { op: "post", body: `recent ${name}` });
+    await page.context().clearCookies();
+    await page.goto("/login");
+    await page.getByLabel("Email or username").fill(name);
+    await page.locator("input[name=password]").fill("Example-demo-123");
+    await page.getByRole("button", { name: "Log in" }).click();
+    await page.waitForURL("**/feed", { timeout: 10000 });
+    const first = page.locator("article.entry").first();
+    await expect(first).toContainText(`recent ${name}`);
+    await page.getByRole("button", { name: "Top", exact: true }).click();
+    await expect(first).toContainText(`popular ${name}`);
+    await page.locator("form.post textarea").fill(`fresh ${name}`);
+    await page.locator("form.post button[type=submit]").click();
+    await expect(first).toContainText(`fresh ${name}`);
+    const width = await page.locator("header").evaluate((h) => h.clientWidth);
+    await page.goto("/rules");
+    await expect(page.locator("header")).toBeVisible();
+    expect(await page.locator("header").evaluate((h) => h.clientWidth)).toBe(
+      width,
+    );
+    await page.goto("/profile");
+    await expect(page.getByRole("link", { name: "Gaming" })).toHaveAttribute(
+      "href",
+      "/spaces/gaming",
+    );
+    await expect(page.getByText("Sketching")).toBeVisible();
+    await expect(page.getByText("Chronic")).toHaveCount(0);
+    await page.goto("/settings");
+    await expect(page.getByRole("button", { name: "Chronic" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  } finally {
+    await ctx.post("/api/account", { headers, data: { op: "erase" } });
   }
 });

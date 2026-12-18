@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Composer } from "@/components/composer/composer";
 import { Entries } from "@/components/entries/entries";
+import { MessageLog } from "@/components/entries/message-log";
 import { Follow } from "@/components/follow";
 import { useEntries } from "@/lib/hooks/use-community";
 import { useTabs } from "@/lib/hooks/use-tabs";
@@ -26,7 +27,7 @@ export function Space({ space, title }: { space: string; title: string }) {
               {t("olderMessages")}
             </button>
           )}
-          <Entries list={chat.reverse()} />
+          <MessageLog key={space} items={chat} />
           <Composer op="chat" space={space} />
         </>
       ) : (

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Composer } from "@/components/composer/composer";
 import { Entries } from "@/components/entries/entries";
 import { useEntries, useRooms } from "@/lib/hooks/use-community";
@@ -11,6 +12,21 @@ export default function FeedPage() {
   const rooms = useRooms();
   const items = useEntries("feed");
   const { tab, tabs } = useTabs("Everyone", "Following");
+  const sorts = ["new", "top", "personal"] as const;
+  const [sort, setSort] = useQueryState(
+    "sort",
+    parseAsStringLiteral(sorts).withDefault("new"),
+  );
+  const labels = {
+    new: t("sortNew"),
+    top: t("sortTop"),
+    personal: t("sortPersonal"),
+  };
+  const hints = {
+    new: t("newHint"),
+    top: t("topHint"),
+    personal: t("personalHint"),
+  };
   const friends = rooms
     .filter((r) => r.friends)
     .map((r) => (r.sender === me.id ? r.recipient : r.sender));
@@ -22,14 +38,19 @@ export default function FeedPage() {
       return {
         i,
         include: tab !== "Following" || follow || friend || i.uid === me.id,
-        score: rank(
-          Date.parse(i.created),
-          follow,
-          friend,
-          profile?.intents || [],
-          i.body,
-          i.replies,
-        ),
+        score:
+          sort === "new"
+            ? 0
+            : sort === "top"
+              ? i.hearts + i.hugs + i.replies
+              : rank(
+                  Date.parse(i.created),
+                  follow,
+                  friend,
+                  profile?.intents || [],
+                  i.body,
+                  i.replies,
+                ),
       };
     })
     .filter((e) => e.include)
@@ -47,7 +68,22 @@ export default function FeedPage() {
         <h1>{t("feed")}</h1>
         {tabs}
       </div>
-      <Composer op="post" />
+      <Composer op="post" done={() => void setSort("new")} />
+      <div className="between feed-sort">
+        <fieldset className="sort-options" aria-label={t("sortFeed")}>
+          {sorts.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={sort === s}
+              onClick={() => void setSort(s)}
+            >
+              {labels[s]}
+            </button>
+          ))}
+        </fieldset>
+        <small>{hints[sort]}</small>
+      </div>
       {posts.length === 0 && wins.length === 0 && tab === "Following" ? (
         <section className="empty">
           <p>{t("emptyFeed")}</p>
