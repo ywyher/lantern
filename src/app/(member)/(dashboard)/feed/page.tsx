@@ -37,7 +37,7 @@ export default function FeedPage() {
         friend = friends.includes(i.uid || "");
       return {
         i,
-        include: tab !== "Following" || follow || friend || i.uid === me.id,
+        include: tab !== "Following" || (i.uid !== me.id && (follow || friend)),
         score:
           sort === "new"
             ? 0
@@ -60,7 +60,8 @@ export default function FeedPage() {
     (i) =>
       i.kind === "win" &&
       i.shared &&
-      (tab !== "Following" || friends.includes(i.uid || "") || i.uid === me.id),
+      (tab !== "Following" ||
+        (i.uid !== me.id && friends.includes(i.uid || ""))),
   );
   return (
     <>
