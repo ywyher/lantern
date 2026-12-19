@@ -10,8 +10,8 @@ const name = "admin";
 
 if (!email || !password)
   throw Error("ADMIN_EMAIL and ADMIN_PASSWORD are required");
-if (password.length < 12)
-  throw Error("ADMIN_PASSWORD must be at least 12 characters");
+if (password.length < 4)
+  throw Error("ADMIN_PASSWORD must be at least 4 characters");
 
 try {
   await db.transaction(async (tx) => {

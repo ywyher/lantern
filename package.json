@@ -17,6 +17,7 @@
     "production:studio": "NODE_ENV=production bunx drizzle-kit studio",
     "seed:build": "bun build ./src/lib/db/seed.ts --outdir ./dist --target bun",
     "seed": "bun ./src/lib/db/seed.ts",
+    "production:seed": "NODE_ENV=production bun ./src/lib/db/seed.ts",
     "studio": "bunx drizzle-kit studio",
     "demo": "bun src/lib/db/demo.ts",
     "seed:demo": "bun run demo",
