@@ -16,7 +16,11 @@ export async function entries(
     comments: sql`kind='comment' and root=${target}`,
     // visible_content stores the conversation ID in the space column.
     dm: sql`kind='dm' and space=${target}`,
-    profile: sql`kind in ('win','letter') and shared and not anon and uid=${target}`,
+    profile: sql`uid=${target} and (
+      kind='post'
+      or (kind='win' and shared)
+      or (kind='letter' and shared and not anon)
+    )`,
     wins: sql`kind='win' and uid=${v}`,
     letters: sql`kind='letter' and uid=${v}`,
     sharedLetters: sql`kind='letter' and shared`,

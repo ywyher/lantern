@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { defaults, slug, spaces } from "../community";
 import type { Transaction } from "./actions/shared";
-import { members, threads } from "./demo/fixtures";
+import { members, profiles, threadSpaces, threads } from "./demo/fixtures";
 import db from "./index";
 import * as s from "./schema";
 
@@ -33,31 +33,39 @@ async function seedMembers(tx: Transaction) {
       createdAt: new Date(),
       updatedAt: new Date(),
     });
-    const interests = [...new Set([spaces[i % 6], "Art", spaces[(i + 2) % 6]])];
+
+    const extra = profiles[i];
+    const interests = extra?.interests ?? [
+      ...new Set([spaces[i % 6], "Art", spaces[(i + 2) % 6]]),
+    ];
     await tx.insert(s.profiles).values({
       uid: id,
       data: {
         ...defaults,
         bio,
-        interests,
         avatar: i % 6,
         matching: true,
-        visible: ["interests"],
+        ...extra,
+        interests,
       },
     });
     await tx
       .insert(s.interests)
       .values(interests.map((tag) => ({ uid: id, tag })));
-    await tx
-      .insert(s.follows)
-      .values(interests.map((tag) => ({ uid: id, space: slug(tag) })));
+    // Only follow tags that are real spaces ("Taylor Swift", "Studying" aren't).
+    const followed = interests.filter((tag) => spaces.includes(tag));
+    if (followed.length)
+      await tx
+        .insert(s.follows)
+        .values(followed.map((tag) => ({ uid: id, space: slug(tag) })));
   }
 }
+
 async function seedThreads(tx: Transaction) {
-  for (const [i, [body, response, followUp]] of threads.entries()) {
-    const author = uid(i < 8 ? i % 5 : i % members.length);
-    const reader = uid((i + 2) % members.length);
-    const space = slug(spaces[i % spaces.length]);
+  for (const [i, [a, r, body, response, followUp]] of threads.entries()) {
+    const author = uid(a);
+    const reader = uid(r);
+    const space = slug(threadSpaces[i] ?? spaces[i % spaces.length]);
     // Reuse starter posts from the first version of the demo.
     const [old] = await tx
       .select()
@@ -147,6 +155,7 @@ async function seedThreads(tx: Transaction) {
       .onConflictDoNothing();
   }
 }
+
 async function seedPersonal(tx: Transaction) {
   await tx
     .insert(s.wins)
@@ -157,14 +166,14 @@ async function seedPersonal(tx: Transaction) {
         body: "Wrote down the questions I want to ask next week.",
       },
       {
-        id: "demo-win-ar",
-        uid: "demo3",
-        body: "عدت اليوم إلى الرسم بعد غياب طويل.",
+        id: "demo-win-ar-exam",
+        uid: "demo2",
+        body: "لم أستطع أن أفتح كتابًا لأيام، لكنني ذاكرت ثلاثة أيام بكل ما أملك، وحصلت على درجة جيدة في الامتحان. فعلت ما بوسعي، وكان هذا كافيًا.",
         shared: true,
       },
       {
         id: "demo-win-shared",
-        uid: "demo5",
+        uid: "demo1",
         body: "Made it to my pottery class and stayed for tea.",
         shared: true,
       },
@@ -180,17 +189,24 @@ async function seedPersonal(tx: Transaction) {
       },
       {
         id: "demo-letter-signed",
-        uid: "demo6",
+        uid: "demo3",
         body: "إلى أختي، شكرًا لأنك تعرفين متى أحتاج إلى رفقة ومتى أحتاج إلى الهدوء.",
         shared: true,
         anon: false,
       },
       {
         id: "demo-letter-anon",
-        uid: "demo4",
+        uid: "demo1",
         body: "To my younger self,\nI wish you could see how many places we’ve walked together.",
         shared: true,
         anon: true,
+      },
+      {
+        id: "demo-letter-anon-ar",
+        uid: "demo2",
+        body: "إلى من أغضبني اليوم،\nلست غاضبة منك حقًا، أنا متعبة فقط. سأنام قليلًا ثم أسامحك.",
+        shared: true,
+        anon: false,
       },
     ])
     .onConflictDoNothing();
@@ -243,7 +259,7 @@ async function seedPersonal(tx: Transaction) {
     .insert(s.posts)
     .values({
       id: "demo-reported",
-      uid: "demo7",
+      uid: "demo1",
       body: "Message me for a discount on my shop’s new prints.",
       space: "art",
       created: ago(1700),
@@ -253,20 +269,14 @@ async function seedPersonal(tx: Transaction) {
     .insert(s.reports)
     .values({
       id: "demo-report",
-      uid: "demo5",
+      uid: "demo3",
       target: "demo-reported",
-      author: "demo7",
+      author: "demo1",
       body: "This looks like an ad.",
     })
     .onConflictDoNothing();
 }
-if (
-  process.env.NODE_ENV === "production" ||
-  !["localhost", "127.0.0.1"].includes(
-    new URL(process.env.DATABASE_URL || "").hostname,
-  )
-)
-  throw Error("Local development only");
+
 try {
   await migrate(db, {
     migrationsFolder: "drizzle",

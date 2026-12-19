@@ -1,5 +1,6 @@
 import { z } from "zod";
 export const spaces = [
+  "Studying",
   "Cooking",
   "Music",
   "Gaming",

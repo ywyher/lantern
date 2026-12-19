@@ -11,6 +11,9 @@
   background: var(--panel);
   gap: 14px;
 }
+.composer {
+  margin-block-start: 0.75rem;
+}
 .skeleton {
   height: 160px;
 }
@@ -19,8 +22,8 @@
   border: 0;
   border-radius: 0;
   border-bottom: 1px solid var(--line);
-  padding: 6px 0;
-  min-height: 76px;
+  padding: 0.75rem 1rem;
+  min-height: 5rem;
   font-size: 1.12rem;
 }
 
@@ -66,8 +69,9 @@
   margin-top: 16px;
 }
 .thread {
-  border-inline-start: 2px solid var(--line);
   padding-inline-start: 18px;
+  margin-block-start: 0.25rem;
+  border: 0;
 }
 .comment .avatar,
 .message .avatar {
