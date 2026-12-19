@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   devIndicators: false,
+  serverExternalPackages: ["sharp"],
+  outputFileTracingIncludes: {
+    "/api/s3/presigned-url": [
+      "./node_modules/@img/sharp-libvips-linux-x64/**/*",
+      "./node_modules/@img/sharp-linux-x64/**/*",
+    ],
+  },
   async headers() {
     return [
       {
