@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
+import AdminNav from "@/app/(member)/(dashboard)/admin/components/admin-nav";
 import { requireMember } from "@/lib/session";
-import { AdminNav } from "./admin-nav";
 export default async function AdminLayout({
   children,
 }: {

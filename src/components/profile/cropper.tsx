@@ -19,7 +19,7 @@ import {
   RectangleStencil,
 } from "react-advanced-cropper";
 import { Button } from "@/components/ui/button";
-import { useApp } from "@/lib/providers/member-provider";
+import { useTranslation } from "@/lib/hooks/use-translation";
 import { cn } from "@/lib/utils";
 import "react-advanced-cropper/dist/style.css";
 
@@ -54,7 +54,7 @@ export default function Cropper({
   outputFormat = "image/webp",
   cropType = "profile",
 }: CropperProps) {
-  const { t } = useApp();
+  const { t } = useTranslation();
   const cropperRef = useRef<CropperRef>(null);
 
   const handleCrop = useCallback(async () => {
@@ -197,7 +197,7 @@ export default function Cropper({
         <ReactCropper
           src={image}
           ref={cropperRef}
-          className="cropper w-full h-full max-w-full"
+          className="w-full h-full max-w-full [direction:ltr]"
           stencilComponent={StencilComponent}
           stencilProps={getStencilProps()}
           imageRestriction={ImageRestriction.stencil}
@@ -208,9 +208,7 @@ export default function Cropper({
         <Button variant="outline" onClick={onCancel}>
           {t("cancel")}
         </Button>
-        <Button className="primary" onClick={handleCrop}>
-          {t("cropSave")}
-        </Button>
+        <Button onClick={handleCrop}>{t("cropSave")}</Button>
       </div>
     </div>
   );

@@ -2,9 +2,9 @@ import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { defaults, slug, spaces } from "../community";
-import type { Transaction } from "./actions/shared";
 import { members, profiles, threadSpaces, threads } from "./demo/fixtures";
 import db from "./index";
+import type { Transaction } from "./mutations";
 import * as s from "./schema";
 
 const uid = (i: number) => `demo${i}`;

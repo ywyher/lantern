@@ -138,6 +138,7 @@ export const ar = {
   friendRequest: "طلب صداقة",
   friends: "أصدقاء",
   gaming: "الألعاب",
+  studying: "الدراسة",
   getSupport: "الدعم",
   gifDisclosure:
     "تقدّم Klipy خدمة الصور المتحركة وتتلقى كلمات البحث. يتصل تحميل الصور بخوادمها.",

@@ -1,4 +1,5 @@
 "use client";
+import type { VariantProps } from "class-variance-authority";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,34 +10,43 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useApp } from "@/lib/providers/member-provider";
-export function ConfirmButton({
-  label,
-  question,
-  onAccept,
-  className,
-}: {
+import { Button, type buttonVariants } from "@/components/ui/button";
+import { useTranslation } from "@/lib/hooks/use-translation";
+
+type ConfirmButtonProps = {
   label: string;
   question: string;
-  onAccept: () => void;
+  onConfirm: () => void;
   className?: string;
-}) {
-  const { t } = useApp();
+} & VariantProps<typeof buttonVariants>;
+
+export default function ConfirmButton({
+  label,
+  question,
+  onConfirm,
+  className,
+  variant = "ghost",
+  size = "sm",
+}: ConfirmButtonProps) {
+  const { t } = useTranslation();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <button type="button" className={className}>
+        <Button
+          type="button"
+          variant={variant}
+          size={size}
+          className={className}
+        >
           {label}
-        </button>
+        </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="lantern-dialog">
+      <AlertDialogContent>
         <AlertDialogTitle>{label}</AlertDialogTitle>
         <AlertDialogDescription>{question}</AlertDialogDescription>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-          <AlertDialogAction className="primary" onClick={onAccept}>
-            {label}
-          </AlertDialogAction>
+          <AlertDialogAction onClick={onConfirm}>{label}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

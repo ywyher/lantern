@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { ProfileField } from "@/lib/commands";
-import { useApp } from "@/lib/providers/member-provider";
+import { setProfileMedia } from "@/lib/actions/account";
+import { IMAGE_TYPES, MAX_IMAGE_SIZE } from "@/lib/constants/image";
+import { useAction } from "@/lib/hooks/use-action";
+import { useTranslation } from "@/lib/hooks/use-translation";
+import { memberQueries } from "@/lib/queries/members";
+import type { ProfileField } from "@/lib/schemas";
 import { useFileUpload } from "./use-file-upload";
 
 export function useProfileFiles(field: ProfileField) {
-  const { t, act } = useApp();
+  const { t } = useTranslation();
+  const media = useAction(setProfileMedia, { refresh: [memberQueries._def] });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
@@ -20,10 +25,7 @@ export function useProfileFiles(field: ProfileField) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      file.size > 5242880
-    ) {
+    if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_SIZE) {
       toast.error(t("invalidImage"));
       return;
     }
@@ -41,7 +43,7 @@ export function useProfileFiles(field: ProfileField) {
         toast.error(t("invalidImage"));
         return;
       }
-      if (await act({ op: "profileMedia", field, key: name })) {
+      if (await media.run({ field, key: name })) {
         setPreviewUrl("");
         toast.success(t("saved"));
       }

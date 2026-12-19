@@ -1,9 +1,20 @@
-import DiscussionPage from "@/components/entries/discussion-page";
-export default async function Page({
+import { notFound } from "next/navigation";
+import WinDiscussion from "@/app/(member)/(dashboard)/wins/[id]/components/win-discussion";
+import { entries } from "@/lib/db/queries/entries";
+import { requireMember } from "@/lib/session";
+
+export default async function WinDiscussionPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <DiscussionPage id={id} scope="sharedWin" />;
+  const viewer = await requireMember();
+  const [win] = await entries(viewer.id, {
+    scope: "sharedWin",
+    target: id,
+    count: 1,
+  });
+  if (!win) notFound();
+  return <WinDiscussion id={id} />;
 }

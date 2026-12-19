@@ -51,7 +51,11 @@ function Flower({ x, y, r }: { x: number; y: number; r: number }) {
 }
 export function Illustration() {
   return (
-    <svg className="art" viewBox="0 0 560 545" aria-hidden="true">
+    <svg
+      className="mx-auto max-h-[69vh] w-full max-w-md md:max-w-none"
+      viewBox="0 0 560 545"
+      aria-hidden="true"
+    >
       <defs>
         <filter id="grain">
           <feTurbulence

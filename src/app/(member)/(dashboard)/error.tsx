@@ -1,22 +1,24 @@
 "use client";
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
-import { useApp } from "@/lib/providers/member-provider";
+import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/lib/hooks/use-translation";
+
 export default function PageError({ reset }: { reset: () => void }) {
-  const { t } = useApp();
+  const { t } = useTranslation();
   const boundary = useQueryErrorResetBoundary();
   return (
-    <section className="stack" role="alert">
+    <section className="flex flex-col items-start gap-5" role="alert">
       <h1>{t("loadError")}</h1>
-      <button
-        className="chip"
+      <Button
         type="button"
+        variant="outline"
         onClick={() => {
           boundary.reset();
           reset();
         }}
       >
         {t("retry")}
-      </button>
+      </Button>
     </section>
   );
 }

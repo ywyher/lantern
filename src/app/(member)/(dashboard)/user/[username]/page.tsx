@@ -1,9 +1,10 @@
-import { Profile } from "@/components/profile/profile";
-export default async function MemberPage({
+import UserProfile from "@/app/(member)/(dashboard)/user/[username]/components/user-profile";
+
+export default async function UserPage({
   params,
 }: {
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  return <Profile username={decodeURIComponent(username)} />;
+  return <UserProfile username={decodeURIComponent(username)} />;
 }

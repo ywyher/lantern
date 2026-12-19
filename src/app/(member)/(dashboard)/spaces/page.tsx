@@ -12,9 +12,9 @@ import {
   Utensils,
 } from "lucide-react";
 import Link from "next/link";
-import { Follow } from "@/components/follow";
+import FollowSpace from "@/components/follow-space";
 import { slug, spaces } from "@/lib/community";
-import { useApp } from "@/lib/providers/member-provider";
+import { useTranslation } from "@/lib/hooks/use-translation";
 
 const icons: Record<string, LucideIcon> = {
   Studying: GraduationCap,
@@ -29,7 +29,7 @@ const icons: Record<string, LucideIcon> = {
 };
 
 export default function SpacesPage() {
-  const { t } = useApp();
+  const { t } = useTranslation();
   return (
     <>
       <h1>{t("spaces")}</h1>
@@ -37,12 +37,18 @@ export default function SpacesPage() {
       {spaces.map((s) => {
         const Icon = icons[s] ?? BookOpen;
         return (
-          <div key={s} className="between line">
-            <Link href={`/spaces/${slug(s)}`}>
-              <Icon />
+          <div
+            key={s}
+            className="flex items-center justify-between gap-3 border-b pb-4"
+          >
+            <Link
+              href={`/spaces/${slug(s)}`}
+              className="flex items-center gap-3 font-semibold hover:text-primary"
+            >
+              <Icon className="text-secondary-foreground" />
               {t.label(s)}
             </Link>
-            <Follow space={slug(s)} />
+            <FollowSpace space={slug(s)} />
           </div>
         );
       })}

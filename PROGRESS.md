@@ -12,6 +12,7 @@
 - [x] File-based routes, typed translation catalogs, feature APIs and split schemas
 - [x] Profile photo and banner cropping, replacement, removal and blocked access in Chrome
 - [x] Verify the demo seed twice against a fresh PostgreSQL database
+- [x] Server actions, Zustand, live messages, per-feature components and Tailwind, following Bettermelon
 - [ ] Verify live R2, Klipy and Resend with external credentials
 - [ ] Replace placeholder support entries and project link before public use
 

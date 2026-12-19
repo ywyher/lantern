@@ -50,7 +50,7 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
     }
   });
   return (
-    <form noValidate className="stack" onSubmit={submit}>
+    <form noValidate className="flex flex-col gap-5" onSubmit={submit}>
       <h1>
         {sign
           ? join
@@ -61,7 +61,7 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
               : login}
       </h1>
       {sign && (
-        <Label>
+        <Label className="flex-col items-stretch">
           {t("usernameHint")}
           <Input
             autoComplete="username"
@@ -70,14 +70,14 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
             {...register("name")}
           />
           {errors.name && (
-            <small className="danger" id="name-error">
+            <small className="text-destructive" id="name-error">
               {t("invalidName")}
             </small>
           )}
         </Label>
       )}
       {!reset && (
-        <Label>
+        <Label className="flex-col items-stretch">
           {mode === "login" ? t("loginHint") : t("emailHint")}
           <Input
             type={mode === "login" ? "text" : "email"}
@@ -89,14 +89,14 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
             {...register("email")}
           />
           {errors.email && (
-            <small className="danger" id="email-error">
+            <small className="text-destructive" id="email-error">
               {mode === "login" ? t("invalidLogin") : t("invalidEmail")}
             </small>
           )}
         </Label>
       )}
       {!forgot && (
-        <Label>
+        <Label className="flex-col items-stretch">
           {t("passwordHint")}
           <Input
             type="password"
@@ -106,13 +106,13 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
             {...register("password")}
           />
           {errors.password && (
-            <small className="danger" id="password-error">
+            <small className="text-destructive" id="password-error">
               {t("invalidPassword")}
             </small>
           )}
         </Label>
       )}
-      <Button className="primary" disabled={isSubmitting} type="submit">
+      <Button disabled={isSubmitting} type="submit">
         {sign
           ? join
           : forgot
@@ -122,7 +122,7 @@ export function AuthForm({ mode, ar }: { mode: AuthMode; ar: boolean }) {
               : login}
       </Button>
       <div role="status">{Object.keys(errors).length ? "" : message}</div>
-      <div className="between">
+      <div className="flex flex-wrap justify-between gap-3 font-semibold underline underline-offset-4">
         <Link href={mode === "login" ? "/join" : "/login"}>
           {mode === "login" ? join : login}
         </Link>

@@ -1,101 +1,69 @@
 "use client";
 import { toast } from "sonner";
-import { Avatar } from "@/components/avatar";
-import { ProfileFields } from "@/components/profile/profile-fields";
-import { MyImages } from "@/components/profile/profile-images";
-import { Checkbox } from "@/components/ui/checkbox";
+import AccountSettings from "@/app/(member)/(dashboard)/settings/components/account-settings";
+import AvatarPicker from "@/app/(member)/(dashboard)/settings/components/avatar-picker";
+import ChangePassword from "@/app/(member)/(dashboard)/settings/components/change-password";
+import ContactSettings from "@/app/(member)/(dashboard)/settings/components/contact-settings";
+import VisibleFields from "@/app/(member)/(dashboard)/settings/components/visible-fields";
+import EditProfileImages from "@/components/profile/edit-profile-images";
+import {
+  IntentFields,
+  InterestFields,
+  RoleField,
+} from "@/components/profile/general-fields";
+import { StageField, TypeFields } from "@/components/profile/hepatitis-fields";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { fields } from "@/lib/community";
+import { roles } from "@/lib/community";
+import { useAccount } from "@/lib/hooks/use-account";
 import { usePreferences } from "@/lib/hooks/use-preferences";
-import { useApp } from "@/lib/providers/member-provider";
-import { AccountSettings } from "./account-settings";
+import { useTranslation } from "@/lib/hooks/use-translation";
+
 export default function SettingsPage() {
-  const { me, t } = useApp();
-  const { p, set, other, setOther, save } = usePreferences();
-  function toggle<T>(list: T[], item: T) {
-    return list.includes(item)
-      ? list.filter((x) => x !== item)
-      : [...list, item];
-  }
+  const { t } = useTranslation();
+  const { me } = useAccount();
+  const preferences = usePreferences();
+  const { profile, update, save, isSaving } = preferences;
   return (
     <>
       <h1>{t("settings")}</h1>
       <h2>{me.name}</h2>
-      <MyImages />
-      <small>{t("fallbackAvatar")}</small>
-      <div className="row">
-        {[0, 1, 2, 3, 4, 5].map((n) => (
-          <button
-            type="button"
-            key={n}
-            className="swatch"
-            aria-label={t("avatar") + (n + 1)}
-            aria-pressed={n === p.avatar}
-            onClick={() => set({ ...p, avatar: n })}
-          >
-            <Avatar n={n} />
-          </button>
-        ))}
-      </div>
-      <Label>
+      <EditProfileImages />
+      <AvatarPicker preferences={preferences} />
+      <Label className="flex-col items-stretch">
         {t("bio")}
         <Textarea
-          value={p.bio}
+          dir="auto"
+          value={profile.bio}
           maxLength={220}
-          onChange={(e) => set({ ...p, bio: e.target.value })}
+          onChange={(e) => update({ bio: e.target.value })}
         />
       </Label>
-      <ProfileFields {...{ p, set, other, setOther }} />
-      <h2>{t("visibleFields")}</h2>
-      <div className="visibility-grid">
-        {fields.map((k) => (
-          <Label key={k} className="row">
-            <Checkbox
-              checked={p.visible.includes(k)}
-              onCheckedChange={() =>
-                set({ ...p, visible: toggle(p.visible, k) })
-              }
-            />
-            {t.label(k)}
-          </Label>
-        ))}
-      </div>
-      <section className="preferences stack">
-        <Label className="row">
-          <Switch
-            checked={p.matching}
-            onCheckedChange={() => set({ ...p, matching: !p.matching })}
-          />
-          {t("matching")}
-        </Label>
-        <small>{t("matchingHint")}</small>
-        <Label className="row">
-          <Switch
-            checked={!!p.messageRequests}
-            onCheckedChange={(e) => set({ ...p, messageRequests: e === true })}
-          />
-          {t("allowRequests")}
-        </Label>
-        <small>{t("requestsHint")}</small>
-        <Label className="row">
-          <Switch
-            checked={p.notify}
-            onCheckedChange={() => set({ ...p, notify: !p.notify })}
-          />
-          {t("notifications")}
-        </Label>
-      </section>
-      <button
-        className="primary"
+      <RoleField preferences={preferences} />
+      {profile.role === roles[0] && (
+        <>
+          <TypeFields preferences={preferences} />
+          <StageField preferences={preferences} />
+        </>
+      )}
+      <InterestFields preferences={preferences} />
+      <IntentFields preferences={preferences} />
+      <VisibleFields preferences={preferences} />
+      <ContactSettings preferences={preferences} />
+      <Button
         type="button"
+        className="self-start"
+        disabled={isSaving}
         onClick={async () => {
           if (await save()) toast.success(t("saved"));
         }}
       >
         {t("save")}
-      </button>
+      </Button>
+      <Separator />
+      <ChangePassword />
       <AccountSettings />
     </>
   );

@@ -138,6 +138,7 @@ export const en = {
   friendRequest: "Friend request",
   friends: "Friends",
   gaming: "Gaming",
+  studying: "Studying",
   getSupport: "Get support",
   gifDisclosure:
     "Klipy provides the GIF picker and receives your search terms. Loading a GIF contacts Klipy.",
