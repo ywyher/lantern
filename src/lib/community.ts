@@ -59,7 +59,7 @@ export type Profile = z.infer<typeof profileSchema>;
 export const defaults = profileSchema.parse({});
 export const loginSchema = z.object({
   email: z.email(),
-  password: z.string().min(8).max(128),
+  password: z.string().min(4).max(128),
   name: z
     .string()
     .regex(/^[\p{L}\p{N}_-]{3,24}$/u)
