@@ -19,7 +19,7 @@ export function AccountSettings() {
           e.preventDefault();
           const form = e.currentTarget;
           const data = Object.fromEntries(new FormData(form));
-          if (!data.currentPassword || String(data.newPassword).length < 8) {
+          if (!data.currentPassword || String(data.newPassword).length < 4) {
             toast.error(t("passwordHint"));
             return;
           }
@@ -53,7 +53,7 @@ export function AccountSettings() {
             name="newPassword"
             type="password"
             required
-            minLength={8}
+            minLength={4}
           />
         </Label>
         <button type="submit" className="chip">

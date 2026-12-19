@@ -133,6 +133,7 @@ export const profiles: Partial<Profile>[] = [
     interests: ["Music", "Taylor Swift", "Cooking", "Studying"],
     intents: ["Find understanding", "Share my experience"],
     messageRequests: true,
+    matching: true,
     visible: ["role", "interests", "spaces", "intents"],
   },
   // قمر: caregiver, keeps things private, no notifications

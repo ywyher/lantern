@@ -213,7 +213,7 @@ export const en = {
   optionalNote: "A short note (optional)",
   otherInterest: "Another interest",
   passwordError: "Check your password",
-  passwordHint: "Password · 8 or more characters",
+  passwordHint: "Password · 4 or more characters",
   peerNote: "Peer support, not medical advice.",
   pending: "Pending",
   pendingVerification: "TODO · number awaiting verification",

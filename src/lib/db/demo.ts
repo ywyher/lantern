@@ -29,7 +29,7 @@ async function seedMembers(tx: Transaction) {
       userId: id,
       accountId: id,
       providerId: "credential",
-      password: await hashPassword("Lantern-demo-42"),
+      password: await hashPassword("demo"),
       createdAt: new Date(),
       updatedAt: new Date(),
     });
