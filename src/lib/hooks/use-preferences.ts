@@ -1,23 +1,35 @@
-"use client";
 import { useState } from "react";
+import { updateProfile } from "@/lib/actions/account";
 import { defaults, type Profile, spaces } from "@/lib/community";
-import { useApp } from "@/lib/providers/member-provider";
+import { useAccount } from "@/lib/hooks/use-account";
+import { useAction } from "@/lib/hooks/use-action";
+import { accountQueries } from "@/lib/queries/account";
+import { memberQueries } from "@/lib/queries/members";
 
+/** A draft of the member's profile that is only stored by `save`. */
 export function usePreferences() {
-  const { profile, act } = useApp();
-  const [p, set] = useState<Profile>(profile || defaults);
-  const [other, setOther] = useState(
-    p.interests.find((i) => !spaces.includes(i)) || "",
+  const account = useAccount();
+  const [profile, setProfile] = useState<Profile>(account.profile ?? defaults);
+  const [otherInterest, setOtherInterest] = useState(
+    profile.interests.find((interest) => !spaces.includes(interest)) ?? "",
   );
-  const tags = [
-    ...p.interests.filter((i) => spaces.slice(0, 6).includes(i)),
-    ...(other.trim() ? [other.trim()] : []),
+  const { run, isPending } = useAction(updateProfile, {
+    refresh: [accountQueries._def, memberQueries._def],
+  });
+  const interests = [
+    ...profile.interests.filter((i) => spaces.slice(0, 6).includes(i)),
+    ...(otherInterest.trim() ? [otherInterest.trim()] : []),
   ];
-  const save = async (setup = false) =>
-    act({
-      op: "profile",
-      profile: { ...p, interests: tags },
-      followInterests: setup,
-    });
-  return { p, set, other, setOther, tags, save };
+  return {
+    profile,
+    update: (changes: Partial<Profile>) =>
+      setProfile((current) => ({ ...current, ...changes })),
+    otherInterest,
+    setOtherInterest,
+    interests,
+    isSaving: isPending,
+    save: ({ followInterests = false } = {}) =>
+      run({ profile: { ...profile, interests }, followInterests }),
+  };
 }
+export type Preferences = ReturnType<typeof usePreferences>;

@@ -38,6 +38,7 @@ export const labels: Readonly<Record<string, keyof typeof en>> = {
   "Friend request": "friendRequest",
   Friends: "friends",
   Gaming: "gaming",
+  Studying: "studying",
   "Here to learn": "hereToLearn",
   "I have hepatitis": "iHaveHepatitis",
   "Just browse": "justBrowse",

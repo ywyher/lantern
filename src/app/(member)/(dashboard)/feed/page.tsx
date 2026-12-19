@@ -1,22 +1,26 @@
 "use client";
 import Link from "next/link";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { Composer } from "@/components/composer/composer";
-import { Entries } from "@/components/entries/entries";
-import { useEntries, useRooms } from "@/lib/hooks/use-community";
+import SharedWins from "@/app/(member)/(dashboard)/feed/components/shared-wins";
+import PostCard from "@/components/posts/post-card";
+import PostForm from "@/components/posts/post-form";
+import TabBar from "@/components/tab-bar";
+import { Button } from "@/components/ui/button";
+import { useFeed } from "@/lib/hooks/use-feed";
 import { useTabs } from "@/lib/hooks/use-tabs";
-import { rank } from "@/lib/policy";
-import { useApp } from "@/lib/providers/member-provider";
+import { useTranslation } from "@/lib/hooks/use-translation";
+import { feedSorts } from "@/lib/utils/feed";
+
+const tabs = ["Everyone", "Following"] as const;
+
 export default function FeedPage() {
-  const { me, profile, spaces: followed, t } = useApp();
-  const rooms = useRooms();
-  const items = useEntries("feed");
-  const { tab, tabs } = useTabs("Everyone", "Following");
-  const sorts = ["new", "top", "personal"] as const;
+  const { t } = useTranslation();
+  const [tab, setTab] = useTabs(tabs);
   const [sort, setSort] = useQueryState(
     "sort",
-    parseAsStringLiteral(sorts).withDefault("new"),
+    parseAsStringLiteral(feedSorts).withDefault("new"),
   );
+  const { posts, wins } = useFeed({ onlyFollowing: tab === "Following", sort });
   const labels = {
     new: t("sortNew"),
     top: t("sortTop"),
@@ -27,83 +31,45 @@ export default function FeedPage() {
     top: t("topHint"),
     personal: t("personalHint"),
   };
-  const friends = rooms
-    .filter((r) => r.friends)
-    .map((r) => (r.sender === me.id ? r.recipient : r.sender));
-  const posts = items
-    .filter((i) => i.kind === "post")
-    .map((i) => {
-      const follow = followed.includes(i.space || ""),
-        friend = friends.includes(i.uid || "");
-      return {
-        i,
-        include: tab !== "Following" || (i.uid !== me.id && (follow || friend)),
-        score:
-          sort === "new"
-            ? 0
-            : sort === "top"
-              ? i.hearts + i.hugs + i.replies
-              : rank(
-                  Date.parse(i.created),
-                  follow,
-                  friend,
-                  profile?.intents || [],
-                  i.body,
-                  i.replies,
-                ),
-      };
-    })
-    .filter((e) => e.include)
-    .sort((a, b) => b.score - a.score)
-    .map((e) => e.i);
-  const wins = items.filter(
-    (i) =>
-      i.kind === "win" &&
-      i.shared &&
-      (tab !== "Following" ||
-        (i.uid !== me.id && friends.includes(i.uid || ""))),
-  );
   return (
     <>
-      <div className="between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1>{t("feed")}</h1>
-        {tabs}
+        <TabBar
+          label={t("feed")}
+          tabs={tabs.map((value) => ({ value, label: t.label(value) }))}
+          value={tab}
+          onChange={setTab}
+        />
       </div>
-      <Composer op="post" done={() => void setSort("new")} />
-      <div className="between feed-sort">
-        <fieldset className="sort-options" aria-label={t("sortFeed")}>
-          {sorts.map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={sort === s}
-              onClick={() => void setSort(s)}
-            >
-              {labels[s]}
-            </button>
-          ))}
-        </fieldset>
-        <small>{hints[sort]}</small>
+      <PostForm onSuccess={() => setSort("new")} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <TabBar
+          label={t("sortFeed")}
+          tabs={feedSorts.map((value) => ({ value, label: labels[value] }))}
+          value={sort}
+          onChange={setSort}
+        />
+        <p className="text-sm text-muted-foreground">{hints[sort]}</p>
       </div>
-      {posts.length === 0 && wins.length === 0 && tab === "Following" ? (
-        <section className="empty">
-          <p>{t("emptyFeed")}</p>
-          <Link className="chip" href="/spaces">
-            {t("spaces")}
-          </Link>
-        </section>
-      ) : (
-        (posts.length > 0 || !wins.length) && (
-          <Entries list={posts.slice(0, 2)} />
-        )
-      )}
-      {wins.length > 0 && (
-        <section className="wins stack">
-          <h2>{t("smallWins")}</h2>
-          <Entries list={wins} />
+      {!posts.length && !wins.length && (
+        <section className="flex flex-col items-center gap-4 py-8 text-center">
+          <p className="text-muted-foreground">
+            {tab === "Following" ? t("emptyFeed") : t("emptyEntries")}
+          </p>
+          <Button asChild variant="outline">
+            <Link href="/spaces">{t("spaces")}</Link>
+          </Button>
         </section>
       )}
-      {posts.length > 2 && <Entries list={posts.slice(2)} />}
+      {/* Wins sit after the first two posts. */}
+      {posts.slice(0, 2).map((post) => (
+        <PostCard key={post.id} post={post} />
+      ))}
+      <SharedWins wins={wins} />
+      {posts.slice(2).map((post) => (
+        <PostCard key={post.id} post={post} />
+      ))}
     </>
   );
 }

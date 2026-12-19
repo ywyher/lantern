@@ -18,7 +18,7 @@ Open http://localhost:3000. The dev command migrates the database, seeds the eig
 
 With local PostgreSQL running, use `bun run seed:demo` (alias `bun run demo`). This applies migrations and adds eight spaces, ten fictional members, 17 posts, 32 threaded comments, 32 reactions and 32 chat messages on a fresh database. There are also direct messages, a connection request, private and shared writing, notifications and a moderation example. You can rerun it without duplicating the fixtures. Standard startup seeds only the spaces.
 
-Demo emails range from `demo0@example.test` to `demo9@example.test`. All ten members share the password `Lantern-demo-42`. Sign in with `demo0@example.test` for the admin view or `demo1@example.test` for a regular member. Never load these accounts on a shared deployment.
+Demo emails range from `demo0@example.test` to `demo9@example.test`. All ten members share the password `demo`. Sign in with `demo0@example.test` for the admin view or `demo1@example.test` for a regular member. Never load these accounts on a shared deployment.
 
 1. Switch language in the header. On a phone, open More for the journal, letters, settings and notifications.
 2. Post in Music and preview an image. Open Comments to see the whole thread at `/posts/[id]`. Open a comment notification to jump to the reply.
@@ -56,15 +56,17 @@ Use `bun run generate` and `bun run migrate` for schema changes. Preserve the SQ
 | A page or URL | `src/app/(public)` or `src/app/(member)`. Parenthesized folders group layouts without changing URLs. |
 | Member or admin access | `src/lib/session.ts`, member layouts and `src/app/(member)/(dashboard)/admin/layout.tsx`. API access is checked separately. |
 | Copy or translations | `src/lib/locales/en.ts` and `ar.ts` share typed message keys. `labels.ts` maps existing database values to keys. |
-| Navigation and motion | Use `next/link` for destinations. `src/components/dashboard.tsx` keeps navigation mounted and keys the content by pathname. `src/app/styles/dashboard.css` defines the entry motion and respects reduced motion. |
-| Discussion pages | `src/components/entries/discussion-page.tsx` checks visibility for `/posts/[id]` and `/wins/[id]`. Both routes reuse the thread renderer. |
-| A form or editor | `src/components/auth`, `composer` or `profile`. Route-specific components stay next to their page. |
-| A read request | `src/lib/hooks/use-community.ts` → `src/lib/queries/community.ts` → `src/app/api` → `src/lib/db/queries`. |
-| A write request | `src/lib/commands.ts` validates the payload. `src/lib/actions/community.ts` chooses the endpoint. Each route registers handlers in `src/lib/db/actions`. |
-| Image storage | `src/lib/hooks/use-profile-files.ts`, `src/app/api/s3/presigned-url`, `src/lib/db/actions/profile-media.ts` and migration 0002. |
-| Styles | `src/app/styles` contains the theme, public pages, dashboard, controls, entries and profile styles. |
+| Navigation and motion | Use `next/link` for destinations. `src/components/dashboard` keeps navigation mounted and keys the content by pathname. `animate-page-rise` in `src/app/globals.css` defines the entry motion and respects reduced motion. |
+| Discussion pages | `posts/[id]` and `wins/[id]` under `src/app/(member)/(dashboard)`. Both use the thread in `src/components/comments`. |
+| A form or editor | The feature's folder in `src/components`, such as `posts`, `wins`, `letters` or `profile`. Components used by one route stay in its `components` folder. |
+| A read request | `src/lib/hooks` → `src/lib/queries` → `src/lib/actions` → `src/lib/db/queries`. |
+| A write request | `src/lib/schemas.ts` validates the input of a server action in `src/lib/actions`. Components call it through `src/lib/hooks/use-action.ts`. |
+| Live updates | `src/lib/live.ts`, `src/app/api/live` and `src/lib/hooks/use-live-updates.ts`. |
+| Client state | `src/lib/stores`. Server data belongs in the query cache. |
+| Image storage | `src/lib/hooks/use-profile-files.ts`, `src/app/api/s3/presigned-url`, `setProfileMedia` in `src/lib/actions/account.ts` and migration 0002. |
+| Styles | Tailwind classes in each component. `src/app/globals.css` holds the light and dark palette and base styles. |
 | Demo content | `src/lib/db/demo/fixtures.ts` and `src/lib/db/demo.ts`. |
 
 For example, the wins screen lives in `src/app/(member)/(dashboard)/wins/page.tsx`. Its intro uses `winsIntro`. The `wins` filter in `src/lib/db/queries/entries.ts` restricts the journal to its owner. The feed separately includes only shared wins.
 
-The old internal `/api/community` endpoint has been replaced by `/api/account`, `/api/account/export`, `/api/directory`, `/api/conversations`, `/api/entries` and `/api/reports`. Update any custom clients together with the app. Run `bun run migrate` before serving an existing installation.
+The old internal `/api/community`, `/api/directory`, `/api/conversations`, `/api/entries`, `/api/gifs` and `/api/reports` endpoints are now server actions. `/api/account/export` remains. Run `bun run migrate` before serving an existing installation.

@@ -19,10 +19,15 @@ export async function member(headers: Headers) {
     .where(eq(user.id, session.user.id));
   if (u && !u.banned) return u;
 }
-export function limit(r: Request, id: string, op: string, count = 15) {
-  if (r.headers.get("origin") !== env.APP_URL) throw Error();
-  const key = id + op;
-  const recent = (hits.get(key) || []).filter((t) => Date.now() - t < 60000);
-  if (recent.length >= count) throw Error();
+export function withinLimit(id: string, name: string, max = 15) {
+  const key = `${id}:${name}`;
+  const recent = (hits.get(key) ?? []).filter((t) => Date.now() - t < 60000);
+  if (recent.length >= max) return false;
   hits.set(key, [...recent, Date.now()]);
+  return true;
+}
+/** Route handlers need their own origin check. Server actions have one built in. */
+export function limit(request: Request, id: string, name: string, max = 15) {
+  if (request.headers.get("origin") !== env.APP_URL) throw Error();
+  if (!withinLimit(id, name, max)) throw Error();
 }

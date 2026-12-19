@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { Dashboard } from "@/components/dashboard";
+import Dashboard from "@/components/dashboard/dashboard";
 import db from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { requireMember } from "@/lib/session";

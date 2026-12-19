@@ -1,75 +1,67 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
-import { Follow } from "@/components/follow";
-import { ProfileFields } from "@/components/profile/profile-fields";
+import PrivacyStep from "@/app/(member)/onboarding/components/privacy-step";
+import WelcomeStep from "@/app/(member)/onboarding/components/welcome-step";
+import {
+  IntentFields,
+  InterestFields,
+  RoleField,
+} from "@/components/profile/general-fields";
+import { StageField, TypeFields } from "@/components/profile/hepatitis-fields";
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { roles, slug, spaces, stages } from "@/lib/community";
+import { roles } from "@/lib/community";
 import { usePreferences } from "@/lib/hooks/use-preferences";
-import { useApp } from "@/lib/providers/member-provider";
+import { useTranslation } from "@/lib/hooks/use-translation";
+
 export default function OnboardingPage() {
-  const { t } = useApp();
-  const { p, set, other, setOther, tags, save } = usePreferences();
-  const [index, step] = useState(0);
+  const { t } = useTranslation();
+  const preferences = usePreferences();
+  const { profile, save, isSaving } = preferences;
+  const [index, setIndex] = useState(0);
   const steps = [
     "role",
-    ...(p.role === roles[0] ? ["type", "stage", "privacy"] : []),
+    ...(profile.role === roles[0] ? ["type", "stage", "privacy"] : []),
     "interests",
     "intents",
     "finish",
   ];
-  const current = steps[index];
-  const suggestions = [
-    ...new Set([
-      ...(p.role === roles[0] && p.stage === stages[0]
-        ? [spaces[6]]
-        : roles.slice(1, 3).includes(p.role)
-          ? [spaces[7]]
-          : []),
-      ...tags.filter((i) => spaces.includes(i)),
-      ...spaces,
-    ]),
-  ].slice(0, 3);
-  async function next() {
-    if (current !== "intents" || (await save(true))) step(index + 1);
+  const step = steps[index];
+  const position = `${index + 1} / ${steps.length}`;
+
+  async function handleNext() {
+    if (step === "intents" && !(await save({ followInterests: true }))) return;
+    setIndex(index + 1);
   }
   return (
-    <main className="narrow">
-      {" "}
-      <small>
-        {index + 1} / {steps.length}
-      </small>
+    <main className="mx-auto my-8 flex w-full max-w-lg flex-col gap-5 sm:my-12">
+      <p className="text-sm text-muted-foreground">{position}</p>
       <Progress
+        className="rtl:-scale-x-100"
         value={Math.round(((index + 1) * 100) / steps.length)}
-        aria-label={`${index + 1} / ${steps.length}`}
+        aria-label={position}
       />
-      <ProfileFields {...{ p, set, other, setOther, current }} />
-      {current === "finish" ? (
-        <>
-          <h2>{t("welcome")}</h2>
-          <p>{t("followedInterests")}</p>
-          {suggestions.map((s) => (
-            <div className="between" key={s}>
-              {t.label(s)}
-              <Follow space={slug(s)} />
-            </div>
-          ))}
-          <Link className="primary" href="/feed">
-            {t("finish")}
-          </Link>
-        </>
+      {step === "role" && <RoleField preferences={preferences} />}
+      {step === "type" && <TypeFields preferences={preferences} />}
+      {step === "stage" && <StageField preferences={preferences} />}
+      {step === "privacy" && <PrivacyStep preferences={preferences} />}
+      {step === "interests" && <InterestFields preferences={preferences} />}
+      {step === "intents" && <IntentFields preferences={preferences} />}
+      {step === "finish" ? (
+        <WelcomeStep preferences={preferences} />
       ) : (
-        <div className="between">
-          <button
+        <div className="flex justify-between">
+          <Button
             type="button"
+            variant="ghost"
             disabled={!index}
-            onClick={() => step(index - 1)}
+            onClick={() => setIndex(index - 1)}
           >
             {t("back")}
-          </button>
-          <button type="button" className="primary" onClick={next}>
-            {current === "role" && !p.role ? t("skip") : t("next")}
-          </button>
+          </Button>
+          <Button type="button" disabled={isSaving} onClick={handleNext}>
+            {step === "role" && !profile.role ? t("skip") : t("next")}
+          </Button>
         </div>
       )}
     </main>

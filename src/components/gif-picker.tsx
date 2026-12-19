@@ -1,28 +1,63 @@
+"use client";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import ky from "ky";
-import { Search, X } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { useDebounce } from "use-debounce";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { type Gif, gifSchema } from "@/lib/commands";
-import { useApp } from "@/lib/providers/member-provider";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { searchGifs } from "@/lib/actions/gif";
+import { useTranslation } from "@/lib/hooks/use-translation";
+import { type Gif, gifSchema } from "@/lib/schemas";
 
-type KlipyGif = {
-  id: string;
-  title: string;
-  file: Record<string, { gif: Gif }>;
-};
-export function GifPicker({
-  onClose,
+export default function GifPicker({
+  disabled,
   onGifClick,
 }: {
-  onClose: () => void;
-  onGifClick: (g: Gif) => void;
+  disabled: boolean;
+  onGifClick: (gif: Gif) => void;
 }) {
-  const { t } = useApp();
+  const { t, dir } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="rounded-full font-extrabold"
+          disabled={disabled}
+        >
+          GIF
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        className="flex h-[min(470px,70dvh,var(--radix-popover-content-available-height))] w-[min(440px,calc(100vw-24px))] flex-col gap-3"
+        aria-label={t("searchGif")}
+        side="top"
+        collisionPadding={12}
+        dir={dir}
+      >
+        <GifSearch
+          onGifClick={(gif) => {
+            onGifClick(gif);
+            setIsOpen(false);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function GifSearch({ onGifClick }: { onGifClick: (gif: Gif) => void }) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const [debouncedQuery] = useDebounce(query.trim(), 300);
+  const [search] = useDebounce(query.trim(), 300);
   const {
     data,
     error,
@@ -32,14 +67,8 @@ export function GifPicker({
     refetch,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: ["gifs", debouncedQuery],
-    queryFn: ({ pageParam, signal }) =>
-      ky
-        .get("/api/gifs", {
-          signal,
-          searchParams: { page: pageParam, q: debouncedQuery },
-        })
-        .json<{ data: KlipyGif[]; has_next?: boolean }>(),
+    queryKey: ["gifs", search],
+    queryFn: ({ pageParam }) => searchGifs({ query: search, page: pageParam }),
     getNextPageParam: (lastPage, allPages) =>
       lastPage.has_next !== false && lastPage.data.length
         ? allPages.length + 1
@@ -48,77 +77,73 @@ export function GifPicker({
     gcTime: 0,
     retry: false,
   });
-  const gifs = data?.pages.flatMap((page) => page.data ?? []) ?? [];
+  // Show a small preview, but post the sharpest version available.
+  const gifs = (data?.pages.flatMap((page) => page.data ?? []) ?? []).flatMap(
+    ({ id, title, file }) => {
+      const sizes = [file?.sm?.gif, file?.md?.gif, file?.hd?.gif].filter(
+        (gif) => gifSchema.safeParse(gif).success,
+      );
+      return sizes.length
+        ? [{ id, title, preview: sizes[0], best: sizes[sizes.length - 1] }]
+        : [];
+    },
+  );
   return (
     <>
-      <div className="gif-search">
-        <Search size={18} />
-
-        <Input
-          type="search"
-          aria-label={t("searchGif")}
-          placeholder={t("searchGif")}
-          maxLength={80}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") e.preventDefault();
-          }}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <button type="button" onClick={onClose} aria-label={t("close")}>
-          <X size={20} />
-        </button>
-      </div>
-      <small>{t("gifSearch")}</small>
-      <div className="gif-results" key={debouncedQuery}>
-        {!query.trim() && <strong>{t("trending")}</strong>}
-        {isLoading || query.trim() !== debouncedQuery ? (
-          <div role="status" className="gif-loading">
+      <Input
+        type="search"
+        aria-label={t("searchGif")}
+        placeholder={t("searchGif")}
+        maxLength={80}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <p className="text-sm text-muted-foreground">{t("gifSearch")}</p>
+      <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
+        {isLoading || query.trim() !== search ? (
+          <p role="status" className="p-3 text-center">
             …
-          </div>
+          </p>
         ) : error ? (
-          <button type="button" onClick={() => refetch()}>
+          <Button type="button" variant="ghost" onClick={() => refetch()}>
             {t("retry")}
-          </button>
+          </Button>
         ) : !gifs.length ? (
-          t("noResults")
-        ) : null}
-        {query.trim() === debouncedQuery && (
-          <div className="gif-grid">
-            {gifs.map((g) => {
-              const options = [
-                g.file?.sm?.gif,
-                g.file?.md?.gif,
-                g.file?.hd?.gif,
-              ].filter((gif) => gifSchema.safeParse(gif).success);
-              const gif = options[0];
-              if (!gif) return null;
-              return (
+          <p>{t("noResults")}</p>
+        ) : (
+          <>
+            {!search && <strong className="mb-2 block">{t("trending")}</strong>}
+            <div className="columns-[110px] gap-1.5">
+              {gifs.map(({ id, title, preview, best }) => (
                 <button
                   type="button"
-                  key={g.id}
-                  onClick={() => onGifClick(options.at(-1) || gif)}
+                  key={id}
+                  className="mb-1.5 block w-full break-inside-avoid rounded-md outline-primary hover:outline-3 focus-visible:outline-3"
+                  onClick={() => onGifClick(best)}
                 >
                   <Image
                     unoptimized
-                    src={gif.url}
-                    width={gif.width}
-                    height={gif.height}
-                    alt={g.title || "GIF"}
+                    className="w-full rounded-md"
+                    src={preview.url}
+                    width={preview.width}
+                    height={preview.height}
+                    alt={title || "GIF"}
                   />
                 </button>
-              );
-            })}
-          </div>
-        )}
-        {hasNextPage && !error && query.trim() === debouncedQuery && (
-          <button
-            type="button"
-            disabled={isFetchingNextPage}
-            onClick={() => fetchNextPage()}
-          >
-            {t("more")}
-          </button>
+              ))}
+            </div>
+            {hasNextPage && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full"
+                disabled={isFetchingNextPage}
+                onClick={() => fetchNextPage()}
+              >
+                {t("more")}
+              </Button>
+            )}
+          </>
         )}
       </div>
     </>

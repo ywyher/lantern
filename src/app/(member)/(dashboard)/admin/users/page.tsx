@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
+import UserList from "@/app/(member)/(dashboard)/admin/users/components/user-list";
 import db from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { requireMember } from "@/lib/session";
-import { UserList } from "./user-list";
 export default async function UsersPage() {
   if ((await requireMember()).role !== "admin") notFound();
   const users = await db

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
+import Space from "@/app/(member)/(dashboard)/spaces/[slug]/components/space";
 import { slug, spaces } from "@/lib/community";
-import { Space } from "./space";
 export default async function SpacePage({
   params,
 }: {

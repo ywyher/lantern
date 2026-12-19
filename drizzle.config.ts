@@ -1,6 +1,7 @@
 import * as dotenv from "dotenv";
 import type { Config } from "drizzle-kit";
 import { defineConfig } from "drizzle-kit";
+import { databaseUrl } from "./src/lib/db/url";
 
 dotenv.config({ path: [".env.local", ".env"] });
 export default defineConfig({
@@ -9,7 +10,7 @@ export default defineConfig({
   dialect: "postgresql",
   dbCredentials: {
     // biome-ignore lint/style/noNonNullAssertion: temporary
-    url: process.env.DATABASE_URL!,
+    url: databaseUrl(process.env.DATABASE_URL!),
   },
   migrations: {
     table: "__drizzle_migrations",

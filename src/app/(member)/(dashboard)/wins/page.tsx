@@ -1,19 +1,23 @@
 "use client";
-import { Composer } from "@/components/composer/composer";
-import { Entries } from "@/components/entries/entries";
-import { useEntries } from "@/lib/hooks/use-community";
-import { useApp } from "@/lib/providers/member-provider";
+import WinCard from "@/components/wins/win-card";
+import WinForm from "@/components/wins/win-form";
+import { useEntries } from "@/lib/hooks/use-entries";
+import { useTranslation } from "@/lib/hooks/use-translation";
+
 export default function WinsPage() {
-  const { t, me } = useApp();
-  const items = useEntries("wins");
+  const { t } = useTranslation();
+  const wins = useEntries("wins");
   return (
     <>
       <h1>{t("smallWins")}</h1>
       <p>{t("winsIntro")}</p>
-      <Composer op="win" />
-      <Entries
-        list={items.filter((i) => i.kind === "win" && i.uid === me.id)}
-      />
+      <WinForm />
+      {wins.map((win) => (
+        <WinCard key={win.id} win={win} />
+      ))}
+      {!wins.length && (
+        <p className="text-muted-foreground">{t("emptyEntries")}</p>
+      )}
     </>
   );
 }
